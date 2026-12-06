@@ -60,6 +60,11 @@ data class DetectorConfig(
          * Pothole detection is a SEPARATE model/config -- see [POTHOLE_DEFAULT] and
          * `detector_pothole.json` -- because COCO has no pothole class at all; this config's
          * `classes` intentionally excludes it.
+         *
+         * `dog`/`cat` added 2026-12-06: the model already emits these natively (stock COCO-80,
+         * see [labels]) -- un-filtering them needed no retraining, same as the couch/bed/dining
+         * table addition (AVN-300). No dedicated `bands.json` entry either; they fall back to its
+         * generic `default` near/medium thresholds.
          */
         val DEFAULT = DetectorConfig(
             modelAsset = "yolo11m_int8_coco_stock.onnx",
@@ -71,6 +76,8 @@ data class DetectorConfig(
                 "transportation",
                 "bench",
                 "chair",
+                "dog",
+                "cat",
                 "fire hydrant",
                 "stop sign",
                 "parking meter"

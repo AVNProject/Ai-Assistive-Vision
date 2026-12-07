@@ -1,0 +1,72 @@
+{
+  "_comment": "WS06-05 / AVN-44: per clip, approaching = truth, userMoving = user walking, flagExpected = the tracker raises the flag at some frame with the shipped config (differs from the truth only where knownMiss explains why). Authored clips, see scripts/make_approach_fixtures.py.",
+  "clips": {
+    "car_approach_center": {
+      "label": "car",
+      "approaching": true,
+      "userMoving": false,
+      "flagExpected": true
+    },
+    "transportation_approach_left": {
+      "label": "transportation",
+      "approaching": true,
+      "userMoving": false,
+      "flagExpected": true
+    },
+    "bus_approach_with_gap": {
+      "label": "bus",
+      "approaching": true,
+      "userMoving": false,
+      "flagExpected": true
+    },
+    "car_approach_while_walking": {
+      "label": "car",
+      "approaching": true,
+      "userMoving": true,
+      "flagExpected": false,
+      "knownMiss": "Known miss: about 1.5x growth per 0.5 s stays under the walking threshold (1.65), which is there so a parked car does not alarm while the user walks towards it. Same clip with the user standing is flagged."
+    },
+    "car_fast_approach_while_walking": {
+      "label": "car",
+      "approaching": true,
+      "userMoving": true,
+      "flagExpected": true
+    },
+    "car_parked_jitter": {
+      "label": "car",
+      "approaching": false,
+      "userMoving": false,
+      "flagExpected": false
+    },
+    "car_receding": {
+      "label": "car",
+      "approaching": false,
+      "userMoving": false,
+      "flagExpected": false
+    },
+    "car_passing_lateral": {
+      "label": "car",
+      "approaching": false,
+      "userMoving": false,
+      "flagExpected": false
+    },
+    "car_parked_user_walking": {
+      "label": "car",
+      "approaching": false,
+      "userMoving": true,
+      "flagExpected": false
+    },
+    "person_approach": {
+      "label": "person",
+      "approaching": false,
+      "userMoving": false,
+      "flagExpected": false
+    },
+    "car_too_brief": {
+      "label": "car",
+      "approaching": false,
+      "userMoving": false,
+      "flagExpected": false
+    }
+  }
+}

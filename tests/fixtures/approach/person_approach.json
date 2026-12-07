@@ -1,0 +1,172 @@
+{
+  "name": "person_approach",
+  "description": "Person walks towards the user and grows about 3x: not a vehicle, never flagged.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "person",
+      "band": "near",
+      "side": "center"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 480.6,
+          "y": 803.1,
+          "w": 118.8,
+          "h": 296.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 475.4,
+          "y": 813.8,
+          "w": 129.2,
+          "h": 322.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 471.7,
+          "y": 831.9,
+          "w": 136.7,
+          "h": 340.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 469.0,
+          "y": 855.2,
+          "w": 142.1,
+          "h": 353.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 464.3,
+          "y": 868.9,
+          "w": 151.3,
+          "h": 376.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 459.8,
+          "y": 883.2,
+          "w": 160.3,
+          "h": 398.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 456.7,
+          "y": 904.2,
+          "w": 166.7,
+          "h": 413.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 449.8,
+          "y": 906.7,
+          "w": 180.4,
+          "h": 447.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 448.2,
+          "y": 935.5,
+          "w": 183.6,
+          "h": 455.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 444.2,
+          "y": 952.4,
+          "w": 191.6,
+          "h": 474.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 438.7,
+          "y": 961.7,
+          "w": 202.6,
+          "h": 501.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "person",
+          "confidence": 0.8,
+          "x": 434.9,
+          "y": 979.4,
+          "w": 210.2,
+          "h": 520.6
+        }
+      ]
+    }
+  ]
+}

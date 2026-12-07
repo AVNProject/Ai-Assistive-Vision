@@ -1,0 +1,198 @@
+{
+  "name": "car_passing_lateral",
+  "description": "Car crosses left to right at the same distance; no growth.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "car",
+      "band": "medium",
+      "side": "right"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 12.0,
+          "y": 902.8,
+          "w": 276.0,
+          "h": 197.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 73.7,
+          "y": 905.2,
+          "w": 272.7,
+          "h": 194.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 129.9,
+          "y": 899.9,
+          "w": 280.2,
+          "h": 200.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 186.9,
+          "y": 895.6,
+          "w": 286.1,
+          "h": 204.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 249.2,
+          "y": 898.8,
+          "w": 281.7,
+          "h": 201.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 309.6,
+          "y": 899.4,
+          "w": 280.8,
+          "h": 200.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 370.1,
+          "y": 900.1,
+          "w": 279.8,
+          "h": 199.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 431.8,
+          "y": 902.6,
+          "w": 276.4,
+          "h": 197.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 491.7,
+          "y": 902.4,
+          "w": 276.6,
+          "h": 197.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 550.8,
+          "y": 901.2,
+          "w": 278.4,
+          "h": 198.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 609.6,
+          "y": 899.4,
+          "w": 280.8,
+          "h": 200.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 666.3,
+          "y": 894.7,
+          "w": 287.4,
+          "h": 205.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 1200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 733.6,
+          "y": 905.1,
+          "w": 272.8,
+          "h": 194.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 792.1,
+          "y": 903.0,
+          "w": 275.8,
+          "h": 197.0
+        }
+      ]
+    }
+  ]
+}

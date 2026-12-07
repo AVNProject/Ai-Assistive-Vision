@@ -1,0 +1,172 @@
+{
+  "name": "car_approach_center",
+  "description": "Car straight ahead, area grows about 2.5x in 1.1 s.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "car",
+      "band": "medium",
+      "side": "center"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 430.4,
+          "y": 840.6,
+          "w": 219.2,
+          "h": 159.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 423.9,
+          "y": 853.8,
+          "w": 232.2,
+          "h": 168.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 416.4,
+          "y": 865.6,
+          "w": 247.2,
+          "h": 179.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 413.9,
+          "y": 884.7,
+          "w": 252.2,
+          "h": 183.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 407.8,
+          "y": 898.5,
+          "w": 264.3,
+          "h": 192.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 403.1,
+          "y": 914.3,
+          "w": 273.8,
+          "h": 199.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 396.8,
+          "y": 927.8,
+          "w": 286.4,
+          "h": 208.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 391.6,
+          "y": 943.0,
+          "w": 296.8,
+          "h": 216.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 384.9,
+          "y": 955.9,
+          "w": 310.2,
+          "h": 225.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 376.7,
+          "y": 966.7,
+          "w": 326.5,
+          "h": 237.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 367.6,
+          "y": 976.1,
+          "w": 344.8,
+          "h": 251.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 363.6,
+          "y": 993.0,
+          "w": 352.7,
+          "h": 257.0
+        }
+      ]
+    }
+  ]
+}

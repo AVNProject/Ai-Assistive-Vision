@@ -1,0 +1,172 @@
+{
+  "name": "car_receding",
+  "description": "Car drives away, area shrinks to about 0.4x.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "car",
+      "band": "medium",
+      "side": "center"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 341.7,
+          "y": 1002.5,
+          "w": 396.7,
+          "h": 297.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 345.7,
+          "y": 985.6,
+          "w": 388.6,
+          "h": 291.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 355.3,
+          "y": 977.1,
+          "w": 369.3,
+          "h": 277.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 364.0,
+          "y": 967.1,
+          "w": 352.0,
+          "h": 264.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 368.8,
+          "y": 951.4,
+          "w": 342.3,
+          "h": 257.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 372.8,
+          "y": 934.5,
+          "w": 334.3,
+          "h": 251.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 380.1,
+          "y": 922.4,
+          "w": 319.8,
+          "h": 241.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 389.6,
+          "y": 913.7,
+          "w": 300.8,
+          "h": 227.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 392.6,
+          "y": 895.2,
+          "w": 294.9,
+          "h": 223.0
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 399.5,
+          "y": 882.7,
+          "w": 280.9,
+          "h": 212.8
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 409.3,
+          "y": 874.5,
+          "w": 261.3,
+          "h": 198.2
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 412.7,
+          "y": 856.5,
+          "w": 254.6,
+          "h": 193.5
+        }
+      ]
+    }
+  ]
+}

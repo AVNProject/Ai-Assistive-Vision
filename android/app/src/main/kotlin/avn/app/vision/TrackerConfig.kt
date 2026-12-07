@@ -27,7 +27,7 @@ data class TrackerConfig(
             matchIou = 0.30f,
             maxLostFrames = 8,
             maxLostMs = 1_500,
-            historySize = 6,
+            historySize = 10,
             approachMinObservations = 5,
             approachMinSpanMs = 350,
             approachGrowthRatio = 1.35f,

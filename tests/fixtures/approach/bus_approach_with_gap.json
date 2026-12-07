@@ -1,0 +1,180 @@
+{
+  "name": "bus_approach_with_gap",
+  "description": "Bus on the right grows about 2.4x; detector misses frames 5 and 6.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "bus",
+      "band": "near",
+      "side": "right"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 749.3,
+          "y": 778.9,
+          "w": 261.3,
+          "h": 221.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 739.0,
+          "y": 789.5,
+          "w": 275.9,
+          "h": 233.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 735.7,
+          "y": 812.1,
+          "w": 276.3,
+          "h": 234.0
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 725.3,
+          "y": 822.7,
+          "w": 291.0,
+          "h": 246.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 716.3,
+          "y": 835.6,
+          "w": 302.8,
+          "h": 256.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": []
+    },
+    {
+      "timestampMs": 600,
+      "detections": []
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 692.4,
+          "y": 879.7,
+          "w": 332.1,
+          "h": 281.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 684.1,
+          "y": 893.7,
+          "w": 342.7,
+          "h": 290.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 677.1,
+          "y": 910.1,
+          "w": 350.5,
+          "h": 297.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 664.1,
+          "y": 916.3,
+          "w": 370.2,
+          "h": 314.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 654.5,
+          "y": 928.2,
+          "w": 383.3,
+          "h": 325.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 1200,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 649.0,
+          "y": 947.0,
+          "w": 388.2,
+          "h": 329.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1300,
+      "detections": [
+        {
+          "label": "bus",
+          "confidence": 0.8,
+          "x": 643.7,
+          "y": 966.3,
+          "w": 392.6,
+          "h": 333.7
+        }
+      ]
+    }
+  ]
+}

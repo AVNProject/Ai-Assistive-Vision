@@ -22,7 +22,7 @@ data class Detection(
  * track has been matched to so far (oldest first, capped by the tracker that builds it), kept so
  * the velocity extrapolation and approach detection in [IouTracker] do not need to re-derive
  * motion from `lastBox` alone. `approaching` is [IouTracker]'s own verdict from that history and
- * the live [avn.app.vision.MotionEstimator] signal -- see [ApproachDetector].
+ * the live [avn.app.vision.MotionEstimator] signal -- see [ApproachFlag].
  */
 data class Track(
     val id: Int,

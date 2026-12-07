@@ -15,7 +15,7 @@ import avn.contracts.Source
  * area growth and marked the track as approaching. A non-approaching vehicle can still produce a
  * generic obstacle warning when it enters the medium/near band; distant vehicles stay quiet.
  *
- * **Side and band.** Delegated to [SideEstimator] and [DistanceBander] (AVN-43). `ApproachDetector`
+ * **Side and band.** Delegated to [SideEstimator] and [DistanceBander] (AVN-43). `ApproachFlag`
  * and `MotionEstimator` are built too, but inside [IouTracker] -- this class only sees their
  * result as [Track.approaching]; `motion_state` itself, and any approach bonus it could feed the
  * engine's risk formula, are not plumbed through to this class or the `Event` schema.

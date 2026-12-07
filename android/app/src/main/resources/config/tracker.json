@@ -4,7 +4,7 @@
   "matchIou": 0.30,
   "maxLostFrames": 8,
   "maxLostMs": 1500,
-  "historySize": 6,
+  "historySize": 10,
   "approachMinObservations": 5,
   "approachMinSpanMs": 350,
   "approachGrowthRatio": 1.35,

@@ -1,0 +1,55 @@
+{
+  "name": "car_too_brief",
+  "description": "Car seen for only 3 frames while growing: too few observations to call it.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "car",
+      "band": "medium",
+      "side": "center"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 430.0,
+          "y": 840.0,
+          "w": 220.0,
+          "h": 160.0
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 410.0,
+          "y": 860.0,
+          "w": 260.0,
+          "h": 190.0
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 390.0,
+          "y": 880.0,
+          "w": 300.0,
+          "h": 220.0
+        }
+      ]
+    }
+  ]
+}

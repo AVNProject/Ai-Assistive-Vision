@@ -20,7 +20,7 @@ class IouTracker(
     )
 
     private val tracks = linkedMapOf<Int, State>()
-    private val approachDetector = ApproachDetector(config)
+    private val approachFlag = ApproachFlag(config)
     private val lifecycle = TrackLifecycle(config.maxLostFrames, config.maxLostMs)
 
     override fun update(detections: List<Detection>, timestampMs: Long): List<Track> =
@@ -64,7 +64,7 @@ class IouTracker(
                 age = state.age,
                 lostFrames = 0,
                 history = state.boxes,
-                approaching = approachDetector.isApproaching(state.boxes, isUserMoving())
+                approaching = approachFlag.isApproaching(state.boxes, isUserMoving())
             )
         }
     }
@@ -126,30 +126,3 @@ class IouTracker(
         )
     }
 }
-
-/** Requires sustained area growth across multiple observations; walking raises the threshold to
- * reduce false approach alerts from ego-motion. This intentionally reports a qualitative event,
- * never speed or time-to-collision.
- */
-class ApproachDetector(private val config: TrackerConfig = TrackerConfig.load()) {
-    fun isApproaching(history: List<Detection>, userMoving: Boolean): Boolean {
-        if (history.size < config.approachMinObservations || !history.last().label.isVehicle()) return false
-        val first = history.first()
-        val last = history.last()
-        if (last.timestampMs - first.timestampMs < config.approachMinSpanMs) return false
-
-        val half = history.size / 2
-        val earlyArea = history.take(half).map(::area).average()
-        val lateArea = history.takeLast(half).map(::area).average()
-        if (earlyArea <= 0.0 || lateArea <= earlyArea) return false
-
-        val positiveSteps = history.zipWithNext().count { (a, b) -> area(b) > area(a) }
-        val requiredPositiveSteps = (history.size - 1) * 2 / 3
-        val growthThreshold = if (userMoving) config.approachGrowthRatioWhileMoving else config.approachGrowthRatio
-        return positiveSteps >= requiredPositiveSteps && lateArea / earlyArea >= growthThreshold
-    }
-
-    private fun area(box: Detection): Double = box.w.toDouble() * box.h.toDouble()
-}
-
-private fun String.isVehicle(): Boolean = VehicleLabels.isVehicle(this)

@@ -13,7 +13,7 @@ import kotlin.math.sqrt
 
 /**
  * architecture.md WS-06's "Motion state: stationary vs moving from IMU and global box flow" --
- * this covers the IMU half only. [IouTracker] feeds this into [ApproachDetector] to raise the
+ * this covers the IMU half only. [IouTracker] feeds this into [ApproachFlag] to raise the
  * growth threshold while the user is walking, since ego-motion also grows boxes. Global-box-flow
  * fusion (the vision-side half) is not built: a single IMU signal already lets the approach
  * detector tell "walking past a parked car" from "a car is approaching a stationary user", and

@@ -1,0 +1,172 @@
+{
+  "name": "transportation_approach_left",
+  "description": "Real-detector label 'transportation' on the left, grows about 2x.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "transportation",
+      "band": "medium",
+      "side": "left"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 100.5,
+          "y": 850.7,
+          "w": 199.0,
+          "h": 149.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 102.0,
+          "y": 862.9,
+          "w": 206.9,
+          "h": 155.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 102.4,
+          "y": 873.3,
+          "w": 217.1,
+          "h": 163.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 105.5,
+          "y": 888.0,
+          "w": 221.6,
+          "h": 166.6
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 108.3,
+          "y": 902.1,
+          "w": 227.0,
+          "h": 170.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 106.3,
+          "y": 908.9,
+          "w": 241.9,
+          "h": 182.0
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 109.0,
+          "y": 922.8,
+          "w": 247.5,
+          "h": 186.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 113.1,
+          "y": 938.9,
+          "w": 250.1,
+          "h": 188.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 115.0,
+          "y": 951.6,
+          "w": 257.3,
+          "h": 193.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 116.5,
+          "y": 963.7,
+          "w": 265.2,
+          "h": 199.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 113.4,
+          "y": 968.9,
+          "w": 282.4,
+          "h": 212.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "transportation",
+          "confidence": 0.8,
+          "x": 119.7,
+          "y": 988.4,
+          "w": 280.5,
+          "h": 211.6
+        }
+      ]
+    }
+  ]
+}

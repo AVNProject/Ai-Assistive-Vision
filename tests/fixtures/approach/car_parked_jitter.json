@@ -1,0 +1,198 @@
+{
+  "name": "car_parked_jitter",
+  "description": "Parked car, same size, detector jitter of +-5% per frame.",
+  "source": "authored",
+  "frameWidth": 1080,
+  "frameHeight": 1920,
+  "expected": [
+    {
+      "label": "car",
+      "band": "medium",
+      "side": "left"
+    }
+  ],
+  "frames": [
+    {
+      "timestampMs": 0,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 154.5,
+          "y": 886.6,
+          "w": 291.0,
+          "h": 213.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 155.8,
+          "y": 888.5,
+          "w": 288.3,
+          "h": 211.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 152.4,
+          "y": 883.5,
+          "w": 295.2,
+          "h": 216.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 144.9,
+          "y": 872.6,
+          "w": 310.1,
+          "h": 227.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 148.4,
+          "y": 877.7,
+          "w": 303.2,
+          "h": 222.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 500,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 156.6,
+          "y": 889.7,
+          "w": 286.8,
+          "h": 210.3
+        }
+      ]
+    },
+    {
+      "timestampMs": 600,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 151.0,
+          "y": 881.5,
+          "w": 298.0,
+          "h": 218.5
+        }
+      ]
+    },
+    {
+      "timestampMs": 700,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 156.8,
+          "y": 889.9,
+          "w": 286.4,
+          "h": 210.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 800,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 148.2,
+          "y": 877.3,
+          "w": 303.7,
+          "h": 222.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 900,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 155.7,
+          "y": 888.3,
+          "w": 288.7,
+          "h": 211.7
+        }
+      ]
+    },
+    {
+      "timestampMs": 1000,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 154.8,
+          "y": 887.1,
+          "w": 290.4,
+          "h": 212.9
+        }
+      ]
+    },
+    {
+      "timestampMs": 1100,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 147.9,
+          "y": 876.9,
+          "w": 304.3,
+          "h": 223.1
+        }
+      ]
+    },
+    {
+      "timestampMs": 1200,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 145.0,
+          "y": 872.6,
+          "w": 310.1,
+          "h": 227.4
+        }
+      ]
+    },
+    {
+      "timestampMs": 1300,
+      "detections": [
+        {
+          "label": "car",
+          "confidence": 0.8,
+          "x": 148.2,
+          "y": 877.4,
+          "w": 303.6,
+          "h": 222.6
+        }
+      ]
+    }
+  ]
+}

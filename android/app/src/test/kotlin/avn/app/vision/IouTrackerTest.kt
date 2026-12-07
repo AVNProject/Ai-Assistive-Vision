@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * [IouTracker]'s ByteTrack-style association (high-confidence first, then low-confidence
- * recovery-only), track loss after [TrackerConfig.maxLostFrames], and [ApproachDetector]'s
+ * recovery-only), track loss after [TrackerConfig.maxLostFrames], and [ApproachFlag]'s
  * sustained-area-growth rule, against the real thresholds loaded from `config/tracker.json`
  * (`highConfidence=0.45, lowConfidence=0.10, matchIou=0.30, maxLostFrames=8, historySize=6,
  * approachMinObservations=5, approachMinSpanMs=350, approachGrowthRatio=1.35`) -- a change to
@@ -144,7 +144,7 @@ class IouTrackerTest {
         for (frame in growingVehicleFrames("person", 6)) {
             last = tracker.update(listOf(frame), frame.timestampMs).single()
         }
-        assertTrue("person is not in ApproachDetector's vehicle label set", !last!!.approaching)
+        assertTrue("person is not in ApproachFlag's vehicle label set", !last!!.approaching)
     }
 
     @Test

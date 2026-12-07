@@ -45,6 +45,10 @@ import avn.app.screen.ScreenAi
 import avn.app.screen.ScreenCapture
 import avn.app.screen.ScreenReader
 import avn.app.screen.ScreenSummaryClient
+import avn.app.screen.notifications.AllowedAppsStore
+import avn.app.screen.notifications.AppFilter
+import avn.app.screen.notifications.NotificationAppsConfig
+import avn.app.screen.notifications.PrefsAllowedAppsStore
 import avn.app.sos.FakeSmsSender
 import avn.app.sos.FakeSos
 import avn.app.sos.FakeSosLocationFixer
@@ -302,6 +306,22 @@ object DataModule {
 
     @Provides
     fun knownPeopleDao(db: AvnDatabase): KnownPeopleDao = db.knownPeople()
+
+    @Provides
+    @Singleton
+    fun allowedAppsStore(@ApplicationContext context: Context): AllowedAppsStore = PrefsAllowedAppsStore(
+        context.getSharedPreferences("notification_apps", Context.MODE_PRIVATE),
+        NotificationAppsConfig.load().defaultAllowed
+    )
+
+    /**
+     * WS19-03: the allowed-apps filter. The listener-to-engine wiring (WS19-07) wraps the bound
+     * [NotificationSource] in [avn.app.screen.notifications.FilteredNotificationSource] with it, so
+     * the seam itself stays swappable between fake and real.
+     */
+    @Provides
+    @Singleton
+    fun appFilter(store: AllowedAppsStore): AppFilter = AppFilter(store, NotificationAppsConfig.load())
 
     @Provides
     @Singleton

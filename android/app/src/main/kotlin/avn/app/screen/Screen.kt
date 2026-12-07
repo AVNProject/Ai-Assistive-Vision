@@ -19,8 +19,20 @@ enum class SummarySource { TREE, OCR, VLM }
 
 data class ScreenSummary(val text: String, val source: SummarySource)
 
-/** In memory only, never persisted. [sender] and [text] are never logged or put in an [Event]. */
-data class AppNotification(val packageName: String, val sender: String, val text: String, val timestampMs: Long) {
+/**
+ * In memory only, never persisted. [sender] and [text] are never logged or put in an [Event].
+ * [ongoing] and [category] come from the posted notification (`FLAG_ONGOING_EVENT`,
+ * `Notification.category`); WS19-03's [avn.app.screen.notifications.AppFilter] drops ongoing and
+ * system items with them.
+ */
+data class AppNotification(
+    val packageName: String,
+    val sender: String,
+    val text: String,
+    val timestampMs: Long,
+    val ongoing: Boolean = false,
+    val category: String? = null
+) {
     /**
      * WS19-01: the engine event for this notification, the shape of
      * `contracts/fixtures/events/notification_whatsapp.json`. It carries the app only; the engine

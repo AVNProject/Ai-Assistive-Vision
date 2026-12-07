@@ -43,7 +43,7 @@ SharedPreferences (`consent`). Nothing is granted by default.
 
 Wiring the gate into each start point belongs to that seam's owner, once the real component exists:
 camera start (WS-04), wake word and STT start (WS-11, WS-12), screen reading (WS-17, WS-18), `ApiClient`
-cloud calls (WS-22). The privacy review checklist (WS28-07) checks that each one does.
+cloud calls (WS-22). The privacy review checklist (WS28-07, `docs/privacy-checklist.md`, item C5) checks that each one does.
 
 ## Tests
 

@@ -332,12 +332,22 @@ private fun DebugScreen(deps: UiDeps) {
     val state by deps.store.state.collectAsState()
     val spoken by deps.speaker.spoken.collectAsState()
     val scenario by deps.settings.observe(SettingKeys.MOCK_SCENARIO).collectAsState(initial = null)
+    val pipelineStats by deps.pipelineStats.stats.collectAsState()
     var transcript by remember { mutableStateOf("") }
     var eventJson by remember { mutableStateOf("") }
     var eventError by remember { mutableStateOf(false) }
     var forcedOffline by remember { mutableStateOf(deps.connectivity.forcedOffline) }
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
+        // WS05-09/AVN-10 step 3: live numbers from the continuous camera-to-detector pipeline,
+        // which otherwise only writes JSON log lines (android/CLAUDE.md rule 7, no frames/boxes
+        // in the log itself -- only counts).
+        Text(
+            "Live pipeline - boxes: ${pipelineStats.detections}  tracks: ${pipelineStats.tracks}  " +
+                "events: ${pipelineStats.events}  FPS: ${"%.1f".format(pipelineStats.fps)}",
+            style = MaterialTheme.typography.titleMedium
+        )
+
         Button(onClick = { deps.wakeWord.trigger() }) { Text("Fake wake word") }
 
         OutlinedTextField(

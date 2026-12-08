@@ -12,6 +12,7 @@ import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.SettingsDao
+import avn.app.pipeline.PipelineStatsHolder
 import avn.app.vision.Detection
 import avn.app.vision.Detector
 import avn.app.vision.ReadTextPipeline
@@ -42,7 +43,8 @@ class UiDeps @Inject constructor(
     val connectivity: ConnectivityMonitor,
     val wakeWord: FakeWakeWord,
     val stt: FakeSttEngine,
-    val speaker: FakeSpeaker
+    val speaker: FakeSpeaker,
+    val pipelineStats: PipelineStatsHolder
 ) {
     private val detectionMutex = Mutex()
 

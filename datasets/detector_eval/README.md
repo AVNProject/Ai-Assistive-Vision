@@ -9,11 +9,13 @@ engravings or magazine illustrations rather than photographs, one miscategorized
 photo from the wrong country, one real photo with no detector-class object in frame,
 and one photo of a bronze statue (not an actual person).
 
-This does **not** satisfy WS24-04's real deliverable: a frozen, hand-labeled local eval
-set shot at the app's actual chest-mount angle by a person carrying the phone through
-Egyptian streets. These are stock/tourist/press photos at arbitrary angles, used only as
-a second-best source given no physical phone/tester was available this session. See
-`datasets/tools/import_commons_egypt_scenes.py`'s module docstring and
+WS24-04's original spec called for a frozen, hand-labeled local eval set shot at the
+app's actual chest-mount angle by a person carrying the phone through Egyptian streets.
+These are stock/tourist/press photos at arbitrary angles instead, not chest-mount
+framing -- no physical phone/tester was available this session to shoot that set. The
+task owner decided that having real, labeled Egyptian-scene images is what matters here,
+not the camera angle they were shot at, and accepted this set as WS24-04's deliverable
+on that basis. See `datasets/tools/import_commons_egypt_scenes.py`'s module docstring and
 `computer_vision/eval/egyptian_spotcheck_and_combined_latency.py` for how the team's
 existing tooling already treats this kind of image: qualitative spot-checks only, never
 mAP, since there is no independently verified ground truth here.

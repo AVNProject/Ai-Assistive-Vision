@@ -9,6 +9,7 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.logging.JsonLinesLogger
 import avn.app.perf.PerfLogger
 import avn.app.pipeline.DetectionPipeline
+import avn.app.pipeline.PipelineStatsHolder
 import avn.app.vision.Detection
 import avn.app.vision.DetectionSequence
 import avn.app.vision.DetectionSequences
@@ -328,7 +329,8 @@ class Rung3PhysicalSeamTest {
             tracker = timedTracker,
             eventBuilder = timedBuilder,
             engineInput = timedEngine,
-            log = log
+            log = log,
+            stats = PipelineStatsHolder()
         ).let { pipeline -> coroutineScope { pipeline.start(this) } }
         return engine.decisions.value.drop(before)
     }

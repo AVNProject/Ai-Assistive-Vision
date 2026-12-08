@@ -8,6 +8,7 @@ import avn.app.camera.VideoFileFrameSource
 import avn.app.core.AppPriorityEngine
 import avn.app.core.logging.JsonLinesLogger
 import avn.app.pipeline.DetectionPipeline
+import avn.app.pipeline.PipelineStatsHolder
 import avn.app.vision.Detection
 import avn.app.vision.DetectionSequence
 import avn.app.vision.DetectionSequences
@@ -84,7 +85,8 @@ class Rung1CameraToSpeechTest {
             tracker = IouTracker(),
             eventBuilder = TrackEventBuilder(),
             engineInput = engine,
-            log = log
+            log = log,
+            stats = PipelineStatsHolder()
         )
         // Returns once the clip has ended and the pipeline has handled its last frame.
         coroutineScope { pipeline.start(this) }

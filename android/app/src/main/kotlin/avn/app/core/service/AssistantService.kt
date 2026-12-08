@@ -18,6 +18,7 @@ import avn.app.core.device.BatteryMonitor
 import avn.app.core.device.HeadsetMonitor
 import avn.app.core.logging.JsonLinesLogger
 import avn.app.core.permissions.Access
+import avn.app.core.permissions.CameraPermissionManager
 import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppEvent
 import avn.app.core.state.AppStateStore
@@ -42,6 +43,8 @@ class AssistantService : LifecycleService() {
 
     @Inject lateinit var permissions: PermissionManager
 
+    @Inject lateinit var cameraPermission: CameraPermissionManager
+
     @Inject lateinit var connectivity: ConnectivityMonitor
 
     @Inject lateinit var battery: BatteryMonitor
@@ -63,7 +66,7 @@ class AssistantService : LifecycleService() {
         // Bound to this service's own lifecycle, not an activity's, so the camera (and the
         // detection pipeline below) keep running with the screen off and no activity visible --
         // the chest-mounted, hands-free use this app is built for (android/CLAUDE.md).
-        guarded("camera") { registry.frameSource.bind(this) }
+        guarded("camera") { cameraPermission.startCamera { registry.frameSource.bind(this) } }
         guarded("detection_pipeline") { registry.detectionPipeline.start(lifecycleScope) }
         lifecycleScope.launch {
             store.state.map { it.listening }.distinctUntilChanged().collect(::holdWakeLock)

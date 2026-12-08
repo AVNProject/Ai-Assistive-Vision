@@ -1,5 +1,6 @@
 package avn.app.ui
 
+import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import avn.app.BuildConfig
 import avn.app.core.consent.ConsentScope
 import avn.app.core.permissions.Access
+import avn.app.core.permissions.CameraPermissionState
 import avn.app.core.service.AssistantService
 import avn.app.data.AlertLogEntity
 import avn.app.data.SettingEntity
@@ -200,16 +202,25 @@ private fun OnboardingScreen(deps: UiDeps) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Access?>(null) }
+    var cameraRationale by remember { mutableStateOf(false) }
+    val cameraState by deps.camera.state.collectAsState()
+    val cameraMessage by deps.camera.message.collectAsState()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val access = pending
-        if (!granted && access != null) deps.say(access.deniedSpeech)
-        if (granted && access == Access.CAMERA) {
-            (context as? ComponentActivity)?.let(deps::bindCamera)
+        val activity = context as? ComponentActivity
+        if (access == Access.CAMERA) {
+            // WS04-02: read right after the result; false after a denial means "don't ask again".
+            val showRationale = activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) ?: true
+            val state = deps.camera.onRequestResult(granted, showRationale)
+            if (state == CameraPermissionState.GRANTED && activity != null) deps.bindCamera(activity, announce = true)
+        } else if (!granted && access != null) {
+            deps.say(access.deniedSpeech)
         }
         refresh++
     }
     // Special access is granted in system settings, so re-check every time the app comes back.
     LifecycleResumeEffect(Unit) {
+        deps.camera.refresh()
         refresh++
         onPauseOrDispose { }
     }
@@ -238,22 +249,43 @@ private fun OnboardingScreen(deps: UiDeps) {
                                 Access.ACCESSIBILITY -> deps.permissions.accessibilityGuidance()
                                 else -> null
                             }
-                            deps.say(guidance ?: access.label)
                             val permission = access.permission
-                            if (permission != null) {
-                                pending = access
-                                launcher.launch(permission)
+                            if (access == Access.CAMERA) {
+                                // Rationale first, spoken and shown; the system dialog waits for Continue.
+                                deps.camera.explain()
+                                cameraRationale = true
                             } else {
-                                val opened = runCatching {
-                                    context.startActivity(deps.permissions.settingsIntent(access))
+                                deps.say(guidance ?: access.label)
+                                if (permission != null) {
+                                    pending = access
+                                    launcher.launch(permission)
+                                } else {
+                                    val opened = runCatching {
+                                        context.startActivity(deps.permissions.settingsIntent(access))
+                                    }
+                                    if (opened.isFailure) deps.say("I could not open that settings page.")
                                 }
-                                if (opened.isFailure) deps.say("I could not open that settings page.")
                             }
                         }
                     ) { Text("Grant") }
                 }
             }
         }
+
+        CameraPermissionPanel(
+            state = cameraState,
+            message = cameraMessage,
+            showContinue = cameraRationale && cameraState != CameraPermissionState.GRANTED,
+            onContinue = {
+                cameraRationale = false
+                pending = Access.CAMERA
+                launcher.launch(Manifest.permission.CAMERA)
+            },
+            onOpenSettings = {
+                val opened = runCatching { context.startActivity(deps.camera.settingsIntent()) }
+                if (opened.isFailure) deps.say("I could not open that settings page.")
+            }
+        )
 
         Text("Consent", style = MaterialTheme.typography.titleMedium)
         ConsentScope.entries.forEach { scope ->
@@ -273,6 +305,23 @@ private fun OnboardingScreen(deps: UiDeps) {
 
         Button(onClick = { AssistantService.start(context) }) { Text("Start assistant") }
         Button(onClick = { AssistantService.stop(context) }) { Text("Stop assistant") }
+    }
+}
+
+/** WS04-02: what the camera flow last said, on screen for a sighted helper, plus its next action. */
+@Composable
+private fun CameraPermissionPanel(
+    state: CameraPermissionState,
+    message: String?,
+    showContinue: Boolean,
+    onContinue: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Text("Camera: ${state.name.lowercase().replace('_', ' ')}", style = MaterialTheme.typography.titleSmall)
+    message?.let { Text(it) }
+    if (showContinue) Button(onClick = onContinue) { Text("Continue to camera permission") }
+    if (state == CameraPermissionState.PERMANENTLY_DENIED) {
+        Button(onClick = onOpenSettings) { Text("Open settings") }
     }
 }
 

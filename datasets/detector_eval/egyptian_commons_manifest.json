@@ -1,0 +1,1409 @@
+{
+  "task": "WS24-04 / AVN-76",
+  "labeling_method": "Single-pass AI visual labeling: every kept image was viewed directly and boxes were estimated by inspection, not measured pixel-by-pixel and not independently reviewed by a second person. datasets/labeling-guidelines.md normally requires a second reviewer before marking labels 'reviewed', and requires blurring/discarding images with clear identifiable faces; the user explicitly instructed overriding both rules for this task, so faces are left unblurred and these labels are unreviewed by a second person.",
+  "classes": {
+    "person": 0,
+    "transportation": 1,
+    "bench": 2,
+    "chair": 3
+  },
+  "source": "Wikimedia Commons, license-filtered (CC0/Public domain/CC BY/CC BY-SA only)",
+  "counts": {
+    "kept": 39,
+    "rejected": 13,
+    "total_reviewed": 52
+  },
+  "rejected": [
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/b2c51178c6d5_Habito_di_Campson_Gauri_o_Gran_Soldano_del_Cairo_-_Vecellio_Cesare_-_1860.jpg",
+      "page_title": "File:Habito di Campson Gauri o Gran Soldano del Cairo - Vecellio Cesare - 1860.jpg",
+      "reason": "not a photograph (Cesare Vecellio 1860 costume-book engraving)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/fa22e5f3557e_Christiano_Indiano_nel_Cairo_-_Vecellio_Cesare_-_1860.jpg",
+      "page_title": "File:Christiano Indiano nel Cairo - Vecellio Cesare - 1860.jpg",
+      "reason": "not a photograph (Cesare Vecellio 1860 costume-book engraving)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5c3e38ca190b_1004-CoffeeSceneCairo18th.jpg",
+      "page_title": "File:1004-CoffeeSceneCairo18th.jpg",
+      "reason": "not a photograph (painted/illustrated coffee-scene reproduction)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/e8995fb66acd_St._simon_monastery.jpg",
+      "page_title": "File:St. simon monastery.jpg",
+      "reason": "real photo but no detector-class object usable (empty monastery amphitheater)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/b6b0ae1d1de6_Abdul_Moneim_Reyad_Statue-_Tahrir_square_-Cairo.jpg",
+      "page_title": "File:Abdul Moneim Reyad Statue- Tahrir square -Cairo.jpg",
+      "reason": "miscategorized: bronze statue of a person, not an actual human"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/e92c941ef7b4_Bundesarchiv_Bild_183-1987-0601-050_Berlin_B_rgermeistertreffen_Empfang_Honecker.jpg",
+      "page_title": "File:Bundesarchiv Bild 183-1987-0601-050, Berlin, Bürgermeistertreffen, Empfang Honecker.jpg",
+      "reason": "miscategorized: 1987 Berlin/Honecker photo, not Egypt"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/a95049964dce_The_Graphic_1930_p._355.jpg",
+      "page_title": "File:The Graphic 1930, p. 355.jpg",
+      "reason": "not a photograph (The Graphic 1930 magazine illustration)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/cbf87fa2c8f7_Moro_nobile_del_Cairo_-_Vecellio_Cesare_-_1860.jpg",
+      "page_title": "File:Moro nobile del Cairo - Vecellio Cesare - 1860.jpg",
+      "reason": "not a photograph (Cesare Vecellio 1860 costume-book engraving)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/b83f88b0e920_Die_Gartenlaube_1896_b_0068.jpg",
+      "page_title": "File:Die Gartenlaube (1896) b 0068.jpg",
+      "reason": "not a photograph (Die Gartenlaube 1896 magazine engraving)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/ab703a95154a_Men_smoking_and_drinking_outside_a_coffee_shop_in_Cairo._Col_Wellcome_V0019182.jpg",
+      "page_title": "File:Men smoking and drinking outside a coffee shop in Cairo. Col Wellcome V0019182.jpg",
+      "reason": "not a photograph (Wellcome Collection historical print/lithograph)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/82044991a7ad_The_coffee_shop_Cairo_-_David_Roberts_R.A._LCCN2002718737.jpg",
+      "page_title": "File:The coffee shop, Cairo - David Roberts, R.A. LCCN2002718737.jpg",
+      "reason": "not a photograph (David Roberts painting)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/d99d75fa41c5_Illustration_by_David_Roberts_digitally_enhanced_by_rawpixel-com_118.jpg",
+      "page_title": "File:Illustration by David Roberts, digitally enhanced by rawpixel-com 118.jpg",
+      "reason": "not a photograph (David Roberts illustration, digitally enhanced)"
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/91a8c4957901_Louis_Haghe_-_Egypt_and_Nubia_Volume_III-_The_Coffee_Shop_-_2012.218_-_Cleveland_Museum_of_Art.jpg",
+      "page_title": "File:Louis Haghe - Egypt and Nubia, Volume III- The Coffee Shop - 2012.218 - Cleveland Museum of Art.jpg",
+      "reason": "not a photograph (Louis Haghe painting, Cleveland Museum of Art)"
+    }
+  ],
+  "images": [
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/644bd834cef3_image.jpg",
+      "sha256": "644bd834cef38b6f7225280134b08e1d3ff0388a0a7382678983b1ecc5553aa7",
+      "page_title": "File:\"حقوق بطرق شرعيه\".jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%22%D8%AD%D9%82%D9%88%D9%82_%D8%A8%D8%B7%D8%B1%D9%82_%D8%B4%D8%B1%D8%B9%D9%8A%D9%87%22.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Mohamed Usrii",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.55,
+          "y_center": 0.65,
+          "width": 0.29,
+          "height": 0.59
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.78,
+          "y_center": 0.71,
+          "width": 0.23,
+          "height": 0.28
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/2d31fefbfafd_Caf_met_terras_in_Ca_ro_Bestanddeelnr_191-0066.jpg",
+      "sha256": "2d31fefbfafdb0b85e6030f84291b9e6764c25b4073bbcf9c50b216a7dc232a8",
+      "page_title": "File:Café met terras in Caïro, Bestanddeelnr 191-0066.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_met_terras_in_Ca%C3%AFro,_Bestanddeelnr_191-0066.jpg",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Willem van de Poll",
+      "credit": "http://proxy.handle.net/10648/aea165c4-d0b4-102d-bcf8-003048976d84",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.26,
+          "y_center": 0.6,
+          "width": 0.42,
+          "height": 0.55
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.7,
+          "y_center": 0.55,
+          "width": 0.45,
+          "height": 0.6
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.26,
+          "y_center": 0.78,
+          "width": 0.3,
+          "height": 0.25
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.7,
+          "y_center": 0.78,
+          "width": 0.35,
+          "height": 0.25
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5900ecfe32e6_Al_Qasby_Alley_at_the_corner_with_Muizz_Street_02.jpg",
+      "sha256": "5900ecfe32e6811c9543d54a5dbf5eadb31375c5edc13744c0f98b2b2f09fd4b",
+      "page_title": "File:Al Qasby Alley at the corner with Muizz Street 02.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Al_Qasby_Alley_at_the_corner_with_Muizz_Street_02.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Marsupium",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.67,
+          "y_center": 0.7,
+          "width": 0.38,
+          "height": 0.12
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.1,
+          "y_center": 0.72,
+          "width": 0.05,
+          "height": 0.1
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/0fa7f1a4b9c1_Naama_Bay_-_panoramio_2.jpg",
+      "sha256": "0fa7f1a4b9c18e387abf091b64efcd2cd143db3d1d9c9be6bee0cd7e406ab5cd",
+      "page_title": "File:Naama Bay - panoramio (2).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_-_panoramio_(2).jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Vladimir Yaitskiy",
+      "credit": "https://web.archive.org/web/20161014103659/http://www.panoramio.com/photo/29278661",
+      "boxes": [
+        {
+          "class": "bench",
+          "class_id": 2,
+          "x_center": 0.28,
+          "y_center": 0.61,
+          "width": 0.56,
+          "height": 0.42
+        },
+        {
+          "class": "bench",
+          "class_id": 2,
+          "x_center": 0.68,
+          "y_center": 0.55,
+          "width": 0.2,
+          "height": 0.27
+        },
+        {
+          "class": "bench",
+          "class_id": 2,
+          "x_center": 0.81,
+          "y_center": 0.51,
+          "width": 0.13,
+          "height": 0.22
+        },
+        {
+          "class": "bench",
+          "class_id": 2,
+          "x_center": 0.93,
+          "y_center": 0.47,
+          "width": 0.14,
+          "height": 0.14
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/e846f1ccf633_Tuk_-tuk_in_Egypt.jpg",
+      "sha256": "e846f1ccf633c51f6d0a8f77a6a14947af431ab020a03d3b4015a0dc687582c2",
+      "page_title": "File:Tuk -tuk in Egypt.JPG",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tuk_-tuk_in_Egypt.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Ad Meskens",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.52,
+          "y_center": 0.55,
+          "width": 0.65,
+          "height": 0.78
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.1,
+          "y_center": 0.45,
+          "width": 0.1,
+          "height": 0.35
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/04165a46f8b2_AbuQurqasTuqtuq.jpg",
+      "sha256": "04165a46f8b2b7b56e752d27b23c1204e07bdd4a33cdba1351d49d3cc7411812",
+      "page_title": "File:AbuQurqasTuqtuq.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:AbuQurqasTuqtuq.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Roland Unger",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.52,
+          "y_center": 0.55,
+          "width": 0.6,
+          "height": 0.65
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.08,
+          "y_center": 0.5,
+          "width": 0.08,
+          "height": 0.35
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.17,
+          "y_center": 0.45,
+          "width": 0.08,
+          "height": 0.3
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.85,
+          "y_center": 0.42,
+          "width": 0.12,
+          "height": 0.4
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/8d7e40e6ed4b_2012-03-05-Hurghada-38.jpg",
+      "sha256": "8d7e40e6ed4b0bea4e332deef4ccdab770d9055c97b00f0aa020ef99fde7dd35",
+      "page_title": "File:2012-03-05-Hurghada-38.JPG",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2012-03-05-Hurghada-38.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "R-E-AL (talk | contribs | Gallery)  (German Wikipedia)",
+      "credit": "My own photo",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.43,
+          "y_center": 0.55,
+          "width": 0.45,
+          "height": 0.45
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.65,
+          "y_center": 0.55,
+          "width": 0.14,
+          "height": 0.45
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/a06c0596b858_Toktok85.jpg",
+      "sha256": "a06c0596b85880dc43169d0592b405784b22b37c56d86b93b51a837e92ea0bdc",
+      "page_title": "File:Toktok85.JPG",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Toktok85.JPG",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "author": "لا روسا",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.5,
+          "y_center": 0.75,
+          "width": 0.9,
+          "height": 0.48
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.07,
+          "y_center": 0.5,
+          "width": 0.14,
+          "height": 0.6
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/a80e9ff795b7_Toktok-1.jpg",
+      "sha256": "a80e9ff795b71191b5295417d2d6cf500b82135014669664629122df8d98d36a",
+      "page_title": "File:Toktok-1.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Toktok-1.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Wael.kenawey",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.32,
+          "y_center": 0.55,
+          "width": 0.55,
+          "height": 0.65
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.65,
+          "y_center": 0.6,
+          "width": 0.16,
+          "height": 0.65
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5c2413c6175a_Upper_Egypt_R08.jpg",
+      "sha256": "5c2413c6175a88cbc78eee94c2338e0aaf4b0ec54421d2ee9044cd726f8d592e",
+      "page_title": "File:Upper Egypt R08.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Upper_Egypt_R08.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Marc Ryckaert",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.37,
+          "y_center": 0.65,
+          "width": 0.33,
+          "height": 0.45
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/7e37aa3f2257_Toktok.jpg",
+      "sha256": "7e37aa3f2257916141b70f571d4218abf7a8d31232e66ec942193b77cee8479a",
+      "page_title": "File:Toktok.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Toktok.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Summering2018",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.6,
+          "y_center": 0.55,
+          "width": 0.65,
+          "height": 0.75
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.63,
+          "y_center": 0.35,
+          "width": 0.1,
+          "height": 0.18
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/81935962cedb_Surrounded_by_Green.jpg",
+      "sha256": "81935962cedb23558667ca29effaa07fcc8318e846498a4fca865f44405644dd",
+      "page_title": "File:Surrounded by Green.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Surrounded_by_Green.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Mona AbdelKarim",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.56,
+          "y_center": 0.47,
+          "width": 0.09,
+          "height": 0.14
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/d982dd87ea01_Saturday_Market.jpg",
+      "sha256": "d982dd87ea01060e2c3188b841116bc6c515b25875ed66b4564309be85bc9c36",
+      "page_title": "File:Saturday Market.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Saturday_Market.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Mohamed Hozyen",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.72,
+          "y_center": 0.45,
+          "width": 0.42,
+          "height": 0.42
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.35,
+          "y_center": 0.47,
+          "width": 0.06,
+          "height": 0.3
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.15,
+          "y_center": 0.4,
+          "width": 0.07,
+          "height": 0.3
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.62,
+          "y_center": 0.38,
+          "width": 0.06,
+          "height": 0.18
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.58,
+          "y_center": 0.37,
+          "width": 0.05,
+          "height": 0.15
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/bd88ee9d8fe4_Toktok_driver.jpg",
+      "sha256": "bd88ee9d8fe467e2421311e403054babfb16cf72bc11012b0d03ce2964968251",
+      "page_title": "File:Toktok driver.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Toktok_driver.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Mohamed Hozyen",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.43,
+          "y_center": 0.55,
+          "width": 0.7,
+          "height": 0.8
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.45,
+          "y_center": 0.42,
+          "width": 0.22,
+          "height": 0.45
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5950bd22664b_Al-Wayet_Shakshuk_26.jpg",
+      "sha256": "5950bd22664b3b891c0fc9ddbdcca2cfc5800e2a68052cb1ea2e3c45efea437b",
+      "page_title": "File:Al-Wayet Shakshuk 26.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Al-Wayet_Shakshuk_26.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Marsupium",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.47,
+          "y_center": 0.7,
+          "width": 0.35,
+          "height": 0.4
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.68,
+          "y_center": 0.58,
+          "width": 0.07,
+          "height": 0.17
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.24,
+          "y_center": 0.62,
+          "width": 0.2,
+          "height": 0.18
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/f15176decf78_Bajaj_Auto_Rickshaw_in_Giza.jpg",
+      "sha256": "f15176decf78b99b8bea373f684e8a7c1c2870fb2708347039190d4dc98afbc5",
+      "page_title": "File:Bajaj Auto Rickshaw in Giza.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Bajaj_Auto_Rickshaw_in_Giza.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Slyronit",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.47,
+          "y_center": 0.58,
+          "width": 0.55,
+          "height": 0.6
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.75,
+          "y_center": 0.37,
+          "width": 0.09,
+          "height": 0.25
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/44acb40cdfe6_Cairo_Gameat_El-Dowal_El-Arabiya_Arab_League_Street_in_Mohandessin_Egypt_Oct_2004.jpg",
+      "sha256": "44acb40cdfe6383af8730411383ab376c20d57e61bc4df24de4185f2c907b0ed",
+      "page_title": "File:Cairo, Gameat El-Dowal El-Arabiya (Arab League Street) in Mohandessin, Egypt, Oct 2004.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Cairo,_Gameat_El-Dowal_El-Arabiya_(Arab_League_Street)_in_Mohandessin,_Egypt,_Oct_2004.jpg",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "author": "Photo: Przemyslaw \"Blueshade\" Idzkiewicz.",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.28,
+          "y_center": 0.72,
+          "width": 0.28,
+          "height": 0.25
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.6,
+          "y_center": 0.7,
+          "width": 0.12,
+          "height": 0.22
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.73,
+          "y_center": 0.68,
+          "width": 0.1,
+          "height": 0.2
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/9bffe0587246_TrafficCairo.jpg",
+      "sha256": "9bffe058724675e68a74df5f791a3ddee7f4838399fbc561b3ce806a0b0e4e5c",
+      "page_title": "File:TrafficCairo.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:TrafficCairo.jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "author": "",
+      "credit": "",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.2,
+          "y_center": 0.55,
+          "width": 0.38,
+          "height": 0.45
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.6,
+          "y_center": 0.5,
+          "width": 0.32,
+          "height": 0.35
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.1,
+          "y_center": 0.4,
+          "width": 0.18,
+          "height": 0.25
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.55,
+          "width": 0.06,
+          "height": 0.18
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.75,
+          "y_center": 0.55,
+          "width": 0.06,
+          "height": 0.18
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.85,
+          "y_center": 0.52,
+          "width": 0.06,
+          "height": 0.16
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/1fd19e804ac9_Flickr_-_Daveness_98_-_Midan_Tahrir.jpg",
+      "sha256": "1fd19e804ac9e588ae771ee6485d46b5bb3bd8a63fa6b93f4cfe5b374403df8d",
+      "page_title": "File:Flickr - Daveness 98 - Midan Tahrir.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Flickr_-_Daveness_98_-_Midan_Tahrir.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "author": "David Evers from Amsterdam, Netherlands",
+      "credit": "Midan Tahrir",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.18,
+          "y_center": 0.55,
+          "width": 0.3,
+          "height": 0.35
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.45,
+          "y_center": 0.6,
+          "width": 0.25,
+          "height": 0.25
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.08,
+          "y_center": 0.72,
+          "width": 0.1,
+          "height": 0.45
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.24,
+          "y_center": 0.73,
+          "width": 0.1,
+          "height": 0.45
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.73,
+          "y_center": 0.75,
+          "width": 0.1,
+          "height": 0.45
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.85,
+          "y_center": 0.72,
+          "width": 0.1,
+          "height": 0.45
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/998f6a9a20c0_Flickr_-_Daveness_98_-_Downtown_public_transport.jpg",
+      "sha256": "998f6a9a20c0f9fb73140b0665ae40ccbee777471e62fb1b51daa945f64f328a",
+      "page_title": "File:Flickr - Daveness 98 - Downtown public transport.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Flickr_-_Daveness_98_-_Downtown_public_transport.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "author": "David Evers from Amsterdam, Netherlands",
+      "credit": "Downtown public transport",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.4,
+          "y_center": 0.65,
+          "width": 0.55,
+          "height": 0.48
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.3,
+          "y_center": 0.78,
+          "width": 0.1,
+          "height": 0.4
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/208788e59a99_02_Trafic_in_Cairo_-_Flickr_-_Al_Jazeera_English.jpg",
+      "sha256": "208788e59a99b3b45506c372c450590115a3398dba5a46309a5082e286d2ef72",
+      "page_title": "File:02 Trafic in Cairo - Flickr - Al Jazeera English.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:02_Trafic_in_Cairo_-_Flickr_-_Al_Jazeera_English.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Adam Makary for Al Jazeera English",
+      "credit": "2",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.38,
+          "y_center": 0.55,
+          "width": 0.28,
+          "height": 0.45
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.72,
+          "y_center": 0.45,
+          "width": 0.3,
+          "height": 0.3
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.08,
+          "y_center": 0.4,
+          "width": 0.18,
+          "height": 0.3
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/541e7b365b0c_Cairo_ring_road.jpg",
+      "sha256": "541e7b365b0cca7d6aab73ac20600ed3cca5438c8b38f1ea91bde56a0f2dc14f",
+      "page_title": "File:Cairo ring road.JPG",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Cairo_ring_road.JPG",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Ad Meskens",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.52,
+          "y_center": 0.6,
+          "width": 0.26,
+          "height": 0.6
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.1,
+          "y_center": 0.6,
+          "width": 0.2,
+          "height": 0.3
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.66,
+          "y_center": 0.65,
+          "width": 0.12,
+          "height": 0.18
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.92,
+          "y_center": 0.57,
+          "width": 0.14,
+          "height": 0.17
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/ad1f5f5e5596_2012_Cairo_6872988392.jpg",
+      "sha256": "ad1f5f5e5596a8a092be8ba42a9a603b4e88196070030906e6195766fb3fd05c",
+      "page_title": "File:2012 Cairo 6872988392.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2012_Cairo_6872988392.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Walter G Rodriguez",
+      "credit": "Egypt, Cairo ASB Trip March 2012",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.33,
+          "y_center": 0.78,
+          "width": 0.17,
+          "height": 0.42
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5e7b3298f415_Ramses_12A_bus.jpg",
+      "sha256": "5e7b3298f41573ee1503f82af2a153d9e3b106a32917837cde73aa7e4a9d37d8",
+      "page_title": "File:Ramses 12A bus.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ramses_12A_bus.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Dennis G. Jarvis",
+      "credit": "Egypt-12A-020",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.45,
+          "y_center": 0.55,
+          "width": 0.65,
+          "height": 0.65
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.08,
+          "y_center": 0.4,
+          "width": 0.14,
+          "height": 0.25
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.95,
+          "y_center": 0.35,
+          "width": 0.1,
+          "height": 0.25
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.72,
+          "y_center": 0.65,
+          "width": 0.09,
+          "height": 0.45
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.87,
+          "y_center": 0.66,
+          "width": 0.09,
+          "height": 0.42
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/fe18c7b743bc_Demonstration_in_Egypt_in_1919_Crescent_the_Cross_and_Star_of_David.jpg",
+      "sha256": "fe18c7b743bcb2e263e0776e837f19a05462f26c8729e347b1e3a78e31225adb",
+      "page_title": "File:Demonstration in Egypt in 1919 (Crescent, the Cross and Star of David).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Demonstration_in_Egypt_in_1919_(Crescent,_the_Cross_and_Star_of_David).jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "author": "Unknown authorUnknown author",
+      "credit": "http://p.twimg.com/AclP_jVCQAE7l9Y.jpg",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.55,
+          "width": 1.0,
+          "height": 0.85
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/934abf415186_2012_Cairo_7018977601.jpg",
+      "sha256": "934abf4151860656a44ca629308269ada87e9120fd376c856f2a1dbba73dae15",
+      "page_title": "File:2012 Cairo 7018977601.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2012_Cairo_7018977601.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Walter G Rodriguez",
+      "credit": "Egypt, Cairo ASB Trip March 2012",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.25,
+          "y_center": 0.66,
+          "width": 0.21,
+          "height": 0.42
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.65,
+          "y_center": 0.78,
+          "width": 0.25,
+          "height": 0.26
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/4248e18e0b99_Badia_Khairi_1.jpg",
+      "sha256": "4248e18e0b9927a7a4ca6a11994a227ef8ee513d495c83d33cdd30af6c471677",
+      "page_title": "File:Badia Khairi 1.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Badia_Khairi_1.jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "author": "Unknown authorUnknown author\n\nOriginal uploader at arz.wiki was Samsam22",
+      "credit": "Moved from arz.wiki.",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.5,
+          "width": 0.85,
+          "height": 0.95
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/c699f25b066f_Begrafenisstoet_in_Ca_ro_bij_het_Casino_de_Pigeons_Bestanddeelnr_191-0067.jpg",
+      "sha256": "c699f25b066f7d8e82b46c1cd5e67b28007644940c7abb1c63ac976079923197",
+      "page_title": "File:Begrafenisstoet in Caïro bij het Casino de Pigeons, Bestanddeelnr 191-0067.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Begrafenisstoet_in_Ca%C3%AFro_bij_het_Casino_de_Pigeons,_Bestanddeelnr_191-0067.jpg",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Willem van de Poll",
+      "credit": "http://proxy.handle.net/10648/aea16678-d0b4-102d-bcf8-003048976d84",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.42,
+          "y_center": 0.65,
+          "width": 0.84,
+          "height": 0.65
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/a67fc0c31263_Abdulkareem_Aladaileh.jpg",
+      "sha256": "a67fc0c312638afe2a6b556c8daf0dc4ab0724048150cbafe863dfd4174708af",
+      "page_title": "File:Abdulkareem Aladaileh.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Abdulkareem_Aladaileh.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Abdulkareem Aladaileh",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.55,
+          "width": 0.95,
+          "height": 0.85
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/aa63eb1b05c7_By_The_Nile.jpg",
+      "sha256": "aa63eb1b05c7f6090cb3ad38fe8df08923218d28732c41c281be97b0a9eb4670",
+      "page_title": "File:By The Nile.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:By_The_Nile.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Mohamed Hozyen",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.38,
+          "y_center": 0.47,
+          "width": 0.13,
+          "height": 0.58
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/07876a987dec_Al-Azhar_Park_Cairo_2.jpg",
+      "sha256": "07876a987dec7f9c6d2279138e7a251d7a3f748580c1b794082b1e2b7b03c784",
+      "page_title": "File:Al-Azhar Park Cairo (2).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Al-Azhar_Park_Cairo_(2).jpg",
+      "license": "CC BY 3.0 pl",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
+      "author": "Radosław Botev",
+      "credit": "own archive",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.45,
+          "y_center": 0.45,
+          "width": 0.14,
+          "height": 0.17
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.19,
+          "y_center": 0.18,
+          "width": 0.03,
+          "height": 0.06
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/2b7c3df06cb8_Bab_el-Shearayia_square_Cairo_Egypt.jpg",
+      "sha256": "2b7c3df06cb842214158c42861f94e33558bbe06acd5e88f63e3b61290bd547e",
+      "page_title": "File:Bab el-Shearayia square Cairo Egypt.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Bab_el-Shearayia_square_Cairo_Egypt.jpg",
+      "license": "CC BY 3.0 pl",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
+      "author": "Radosław Botev",
+      "credit": "own archive",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.2,
+          "y_center": 0.72,
+          "width": 0.06,
+          "height": 0.14
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.7,
+          "y_center": 0.6,
+          "width": 0.05,
+          "height": 0.12
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.76,
+          "y_center": 0.6,
+          "width": 0.05,
+          "height": 0.12
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.25,
+          "y_center": 0.6,
+          "width": 0.2,
+          "height": 0.1
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.59,
+          "y_center": 0.62,
+          "width": 0.14,
+          "height": 0.16
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.9,
+          "y_center": 0.58,
+          "width": 0.16,
+          "height": 0.14
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/ca9678a703a3_Courtyard_of_Al-Nasir_Muhammad_Mosque_Cairo_Citadel_2019_2.jpg",
+      "sha256": "ca9678a703a30e8c6b0d00ba72f8d38c1470aad444cdc6c35fa031e89f6a18e3",
+      "page_title": "File:Courtyard of Al-Nasir Muhammad Mosque Cairo Citadel 2019 (2).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Al-Nasir_Muhammad_Mosque_Cairo_Citadel_2019_(2).jpg",
+      "license": "CC BY 3.0 pl",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
+      "author": "Radosław Botev",
+      "credit": "own archive",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.65,
+          "y_center": 0.78,
+          "width": 0.13,
+          "height": 0.26
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.68,
+          "y_center": 0.8,
+          "width": 0.09,
+          "height": 0.22
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.16,
+          "y_center": 0.86,
+          "width": 0.17,
+          "height": 0.27
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.08,
+          "y_center": 0.8,
+          "width": 0.07,
+          "height": 0.15
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/be919cf54fa3_Bread_Baker.jpg",
+      "sha256": "be919cf54fa3d55cacead30b40097ef7b2cd269890d35b6a87d5611646e35836",
+      "page_title": "File:Bread Baker.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Bread_Baker.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Mark Fischer",
+      "credit": "https://www.flickr.com/photos/fischerfotos/33363809965/",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.32,
+          "y_center": 0.55,
+          "width": 0.37,
+          "height": 0.75
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/03edc5016f26_Coffee_Tea_5078216887.jpg",
+      "sha256": "03edc5016f264dd6eef1a96eb79aa237dbe8b70f88b19b93a3e652ef125e106e",
+      "page_title": "File:Coffee & Tea (5078216887).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Coffee_%26_Tea_(5078216887).jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Matt @ PEK from Taipei, Taiwan",
+      "credit": "Coffee &amp; Tea",
+      "boxes": [
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.45,
+          "y_center": 0.33,
+          "width": 0.25,
+          "height": 0.3
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.82,
+          "y_center": 0.18,
+          "width": 0.12,
+          "height": 0.2
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/5fbfe9cfcbb0_Football_spectators_in_Cairo_during_election.jpg",
+      "sha256": "5fbfe9cfcbb0abb7e6616b2696c319115b49b1e3ab2de7795b2ae5b8513e8b22",
+      "page_title": "File:Football spectators in Cairo during election.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Football_spectators_in_Cairo_during_election.jpg",
+      "license": "Public domain",
+      "license_url": "",
+      "author": "Hamada Elrasam",
+      "credit": "https://www.voanews.com/a/egypt-elections-lack-drama/4321056.html",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.55,
+          "width": 1.0,
+          "height": 0.85
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.3,
+          "y_center": 0.78,
+          "width": 0.18,
+          "height": 0.22
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.7,
+          "y_center": 0.78,
+          "width": 0.18,
+          "height": 0.22
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.5,
+          "y_center": 0.85,
+          "width": 0.18,
+          "height": 0.18
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/7a4061d20e21_Sayeda_Aisha_traditional_cafe.jpg",
+      "sha256": "7a4061d20e21e02f7717ef011370e7aa6239ce091455c9789697622703e36748",
+      "page_title": "File:Sayeda Aisha traditional cafe.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sayeda_Aisha_traditional_cafe.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Ashashyou",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.33,
+          "y_center": 0.62,
+          "width": 0.45,
+          "height": 0.45
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.65,
+          "y_center": 0.58,
+          "width": 0.28,
+          "height": 0.2
+        },
+        {
+          "class": "transportation",
+          "class_id": 1,
+          "x_center": 0.82,
+          "y_center": 0.55,
+          "width": 0.2,
+          "height": 0.2
+        },
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.88,
+          "y_center": 0.6,
+          "width": 0.07,
+          "height": 0.2
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/c6baa56fe050_Een_Arabisch_caf_in_Cairo_E_10._Arabisch_caf_._Ca_ro._titel_op_object_Egypte_serietitel_654_Caf_Arabe_au_boire._titel_op.jpg",
+      "sha256": "c6baa56fe0507cca9d81c5cb22f2c9b5bd8787ed3bddb358035305bda755c8db",
+      "page_title": "File:Een Arabisch café in Cairo E 10. Arabisch café. Caïro. (titel op object) Egypte (serietitel) 654 Café Arabe au boire. (titel op object), RP-F-1997-27-10.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Een_Arabisch_caf%C3%A9_in_Cairo_E_10._Arabisch_caf%C3%A9._Ca%C3%AFro._(titel_op_object)_Egypte_(serietitel)_654_Caf%C3%A9_Arabe_au_boire._(titel_op_object),_RP-F-1997-27-10.jpg",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Rijksmuseum",
+      "credit": "http://hdl.handle.net/10934/RM0001.COLLECT.451799",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.48,
+          "y_center": 0.65,
+          "width": 0.78,
+          "height": 0.45
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.25,
+          "y_center": 0.75,
+          "width": 0.3,
+          "height": 0.2
+        }
+      ]
+    },
+    {
+      "file": "datasets/data/detection/egyptian/images/commons/f8efc02b0ac4_19.jpg",
+      "sha256": "f8efc02b0ac415fbd3b1e8ee7b183f1f311123d7451731f822113b4dc7b1535e",
+      "page_title": "File:مقهى بالقاهرة به جرافيتي للتوعية بلبس الكِمامة الكمامة للوقاية من كوفيد 19 من الانتشار ، تصوير أحمد حامد.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%82%D9%87%D9%89_%D8%A8%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9_%D8%A8%D9%87_%D8%AC%D8%B1%D8%A7%D9%81%D9%8A%D8%AA%D9%8A_%D9%84%D9%84%D8%AA%D9%88%D8%B9%D9%8A%D8%A9_%D8%A8%D9%84%D8%A8%D8%B3_%D8%A7%D9%84%D9%83%D9%90%D9%85%D8%A7%D9%85%D8%A9_%D8%A7%D9%84%D9%83%D9%85%D8%A7%D9%85%D8%A9_%D9%84%D9%84%D9%88%D9%82%D8%A7%D9%8A%D8%A9_%D9%85%D9%86_%D9%83%D9%88%D9%81%D9%8A%D8%AF_19_%D9%85%D9%86_%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%B4%D8%A7%D8%B1_%D8%8C_%D8%AA%D8%B5%D9%88%D9%8A%D8%B1_%D8%A3%D8%AD%D9%85%D8%AF_%D8%AD%D8%A7%D9%85%D8%AF.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Ahmed Hamed Ahmed",
+      "credit": "Own work",
+      "boxes": [
+        {
+          "class": "person",
+          "class_id": 0,
+          "x_center": 0.5,
+          "y_center": 0.5,
+          "width": 1.0,
+          "height": 0.95
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.13,
+          "y_center": 0.65,
+          "width": 0.22,
+          "height": 0.3
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.45,
+          "y_center": 0.72,
+          "width": 0.22,
+          "height": 0.25
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.75,
+          "y_center": 0.7,
+          "width": 0.22,
+          "height": 0.28
+        },
+        {
+          "class": "chair",
+          "class_id": 3,
+          "x_center": 0.95,
+          "y_center": 0.75,
+          "width": 0.15,
+          "height": 0.25
+        }
+      ]
+    }
+  ]
+}

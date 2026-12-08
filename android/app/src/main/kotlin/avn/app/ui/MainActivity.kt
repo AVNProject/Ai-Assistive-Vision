@@ -8,6 +8,7 @@ import avn.app.camera.FrameSource
 import avn.app.core.AppPriorityEngine
 import avn.app.core.connectivity.ConnectivityMonitor
 import avn.app.core.consent.ConsentManager
+import avn.app.core.permissions.CameraPermissionManager
 import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
@@ -31,6 +32,7 @@ import kotlinx.coroutines.sync.Mutex
 class UiDeps @Inject constructor(
     val store: AppStateStore,
     val permissions: PermissionManager,
+    val camera: CameraPermissionManager,
     val consent: ConsentManager,
     val settings: SettingsDao,
     val alertLog: AlertLogDao,
@@ -46,7 +48,9 @@ class UiDeps @Inject constructor(
 ) {
     private val detectionMutex = Mutex()
 
-    fun bindCamera(owner: androidx.lifecycle.LifecycleOwner) = frameSource.bind(owner)
+    /** Every camera start goes through the consent gate (WS28-01). [announce] speaks a refusal. */
+    fun bindCamera(owner: androidx.lifecycle.LifecycleOwner, announce: Boolean = false) =
+        camera.startCamera(announce) { frameSource.bind(owner) }
 
     sealed interface ObjectCapture {
         data class Found(val detections: List<Detection>) : ObjectCapture
@@ -107,6 +111,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Catches a revoke (or a grant in Settings) made while the app was away.
+        deps.camera.refresh()
         deps.bindCamera(this)
     }
 }

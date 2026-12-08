@@ -3,8 +3,10 @@ package avn.app.data
 import avn.engine.DecisionRecord
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
@@ -14,6 +16,9 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Persists engine decisions, spoken and suppressed, with their reason (WS03-05). */
 interface AlertLogger {
     suspend fun record(record: DecisionRecord)
+
+    /** The newest [limit] rows, newest first, updated as decisions arrive (WS03-06 Alert log screen). */
+    fun observeRecent(limit: Int = 500): Flow<List<AlertLogEntity>>
 }
 
 /** Numbers for the alert log store, from `config/alert_log.json` (PROPOSED). */
@@ -61,6 +66,8 @@ class RoomAlertLogger(private val dao: AlertLogDao, private val config: AlertLog
         dao.insert(record.toAlertLogEntity())
         dao.pruneTo(config.maxRows)
     }
+
+    override fun observeRecent(limit: Int): Flow<List<AlertLogEntity>> = dao.observeRecent(limit)
 }
 
 /** In-memory stand-in for tests and graphs without a database. */
@@ -69,4 +76,7 @@ class FakeAlertLogger : AlertLogger {
     val rows: StateFlow<List<AlertLogEntity>> = mutableRows
 
     override suspend fun record(record: DecisionRecord) = mutableRows.update { it + record.toAlertLogEntity() }
+
+    override fun observeRecent(limit: Int): Flow<List<AlertLogEntity>> =
+        rows.map { all -> all.sortedByDescending { it.timestamp }.take(limit) }
 }

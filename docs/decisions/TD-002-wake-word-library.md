@@ -45,7 +45,9 @@ for this project is no longer assured.
 - **Evidence still owed** (the WS11-02 acceptance asked for measured numbers; Porcupine could not be
   measured without a valid key): false triggers per hour, miss rate and latency on the recorded
   street-noise and command clips (WS11-07, WS24-11) and the 30-minute street test (WS11-08). Battery
-  cost per hour goes to WS-27. Add those numbers to this file when they exist.
+  cost per hour goes to WS-27. Add those numbers to this file when they exist. The tool for the
+  clip-based numbers is `scripts/wakeword_spike/` (see its README for how to record and run the clips):
+  it reports miss rate, false triggers per hour, detection latency and real-time factor per threshold.
 - **Contract**: none. **Licence**: Apache-2.0, compatible with the project's AGPL release (TD-001).
 
 ## References

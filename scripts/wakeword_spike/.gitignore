@@ -1,0 +1,7 @@
+clips/
+results/
+*.wav
+*.ppn
+.env
+.venv/
+__pycache__/

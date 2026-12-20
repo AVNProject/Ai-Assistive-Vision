@@ -1,0 +1,8 @@
+numpy
+openwakeword==0.6.0
+onnxruntime
+scipy
+scikit-learn
+tqdm
+requests
+pvporcupine

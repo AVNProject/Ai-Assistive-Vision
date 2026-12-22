@@ -136,11 +136,15 @@ class Rung1CameraToSpeechTest {
 
     private fun brief(r: DecisionRecord) = "${r.type}/${r.side}/${r.band}/${r.level}/${r.decision}/${r.reason}"
 
-    /** Architecture rule 2, "one speaker": nothing in :app calls SpeechOutput.speak; only :engine does. */
+    /**
+     * Architecture rule 2, "one speaker": nothing in :app calls SpeechOutput.speak; only :engine does.
+     * The speaker itself (WS13-02/04) is exempt: it calls TextToSpeech.speak, which is how speaking happens.
+     */
     @Test
     fun nothingOutsideTheEngineCallsSpeak() {
+        val speakerItself = setOf("AndroidTtsEngine.kt", "PlatformTtsBackend.kt")
         val offenders = File(repoRoot, "android/app/src/main").walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
+            .filter { it.isFile && it.extension == "kt" && it.name !in speakerItself }
             .filter { file ->
                 file.readLines().any { Regex("""\.speak\(""").containsMatchIn(it.substringBefore("//")) }
             }

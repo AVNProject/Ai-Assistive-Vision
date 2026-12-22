@@ -24,6 +24,8 @@ Rules: no secrets, personal data, face data or recordings in docs. Use the templ
 | [consent.md](consent.md) | The consent gate |
 | [decisions/README.md](decisions/README.md) | Technical Decisions log (TD-xxx) |
 | [demo-script.md](demo-script.md) | Demo script (acceptance test) |
+| [voice-guide.md](voice-guide.md) | Wake word, speech, intents, fakes, settings and known limits |
+| [voice-command-card.md](voice-command-card.md) | Printable card with the demo commands |
 | [permissions-guide.md](permissions-guide.md) | Permissions and sideload guide |
 | [screen-capabilities.md](screen-capabilities.md) | Screen reading capabilities |
 | [face-model-spike.md](face-model-spike.md) | Face-embedding model spike |

@@ -11,6 +11,8 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentManager
 import avn.app.core.logging.JsonLinesLogger
+import avn.app.core.state.AppEvent
+import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.AlertLogger
 import avn.app.data.AvnDatabase
@@ -55,7 +57,9 @@ import avn.app.sos.SmsManagerSender
 import avn.app.sos.SmsRecipients
 import avn.app.sos.SmsSender
 import avn.app.sos.Sos
+import avn.app.sos.SosConfig
 import avn.app.sos.SosLocationFixer
+import avn.app.sos.SosService
 import avn.app.vision.AccelerometerMotionEstimator
 import avn.app.vision.CompositeDetector
 import avn.app.vision.Detector
@@ -149,10 +153,38 @@ abstract class ModulesModule {
     @Binds
     abstract fun notificationSource(fake: FakeNotificationSource): NotificationSource
 
-    @Binds
-    abstract fun sos(fake: FakeSos): Sos
-
     companion object {
+        /**
+         * WS21-08. Fake by default. "sos" in REAL_SEAMS = [SosService]: countdown through the engine, then the
+         * location fixer and SMS sender seams ("location", "sms") to the team contacts in settings.
+         */
+        @Provides
+        @Singleton
+        fun sos(
+            seams: RealSeams,
+            fake: FakeSos,
+            engine: EngineInput,
+            location: SosLocationFixer,
+            sms: SmsSender,
+            settings: SettingsDao,
+            store: AppStateStore,
+            scope: CoroutineScope,
+            log: JsonLinesLogger
+        ): Sos = if ("sos" in seams) {
+            SosService(
+                engine,
+                location,
+                sms,
+                contacts = { SmsRecipients.parseAllowed(settings.get(SettingKeys.EMERGENCY_CONTACTS)) },
+                scope = scope,
+                config = SosConfig.load(),
+                onActiveChanged = { store.dispatch(AppEvent.SosActive(it)) },
+                log = log.asVoiceLog()
+            )
+        } else {
+            fake
+        }
+
         @Provides
         @Singleton
         fun frameSource(seams: RealSeams, fake: FakeFrameSource, real: CameraXFrameSource): FrameSource =

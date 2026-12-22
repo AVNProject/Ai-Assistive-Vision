@@ -5,7 +5,7 @@ Build or commit: this branch | Result: Pass with fakes; phone run still to do
 
 ## Summary
 
-Ten voice lines from demo scenarios 1, 7, 8 and 9 run from the wake word to the speaker with fakes, offline. Two lines of the demo script match no rule; both are listed below. Real speech output on a phone has not been tested, so the task's acceptance is only partly met.
+Ten voice lines from demo scenarios 1, 7, 8 and 9 run from the wake word to the speaker with fakes, offline. One line of the demo script matches no rule; it is listed below. Real speech output on a phone has not been tested, so the task's acceptance is only partly met.
 
 ## Scope
 
@@ -34,7 +34,7 @@ Scenarios 1, 7, 8 and 9, voice part only. Real: `VoiceFlow`, the rule router, th
 | 8 | Scroll down. | `SCROLL` | 1 | 0 | yes |
 | 8 | Summarize these. | `SUMMARIZE` | 2 | 0 | yes |
 | 8 | Open Facebook. | `LAUNCH_APP` | 1 | 2 | yes |
-| 9 | SOS! | `SOS` | 0 | 0 | yes |
+| 9 | Help, SOS. | `SOS` | 0 | 0 | yes |
 | 9 | Cancel. | `CANCEL` | 0 | 0 | yes |
 
 The SOS countdown and the reply to "cancel" are spoken by the SOS module, so the voice flow says nothing for them. The first command's time includes start-up.
@@ -47,7 +47,7 @@ The times are laptop times with fakes. They say nothing about delay on a phone.
 
 ## Issues found
 
-- **"Help, SOS" does not start SOS** (high). It is the scripted line of scenario 9, but the emergency list holds only exact phrases such as "sos" and "help me". Offline the user hears "I can't do that offline." Fix: add `help sos` and `sos help` to the emergency phrases in `RuleIntentParser.kt`.
+- **"Help, SOS" did not start SOS** (high, fixed under AVN-219). It is the scripted line of scenario 9, but it was missing from the emergency phrases.
 - **"Open Facebook and summarize this post" matches no rule** (medium). It needs the cloud. Fix: split it into two commands in `docs/demo-script.md`, or add a rule.
 
 ## Consent reference
@@ -56,4 +56,4 @@ Not a field test.
 
 ## Conclusion
 
-The ten commands pass with fakes. Still to do: repeat them on a phone with real speech output, and fix the two issues.
+The ten commands pass with fakes. Still to do: repeat them on a phone with real speech output, and fix the open issue.

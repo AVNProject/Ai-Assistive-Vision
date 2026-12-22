@@ -1,0 +1,7 @@
+id,label,status,height_m,pitch_down_deg,lighting,duration_s,consent,private_ref,sha256,delete_by
+C01,chair,planned,,,,,,,,
+C02,person,planned,,,,,,,,
+C03,vehicle-toy,planned,,,,,,,,
+C04,crowd,planned,,,,,,,,
+C05,dark,planned,,,,,,,,
+C06,empty,planned,,,,,,,,

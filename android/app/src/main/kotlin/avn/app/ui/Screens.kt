@@ -34,6 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import avn.app.BuildConfig
@@ -41,11 +45,15 @@ import avn.app.core.consent.ConsentScope
 import avn.app.core.permissions.Access
 import avn.app.core.service.AssistantService
 import avn.app.data.AlertLogEntity
+import avn.app.data.AssistantSettings
 import avn.app.data.SettingEntity
 import avn.app.data.SettingKeys
+import avn.app.data.SettingsRepository
 import avn.app.vision.ReadTextPipeline
 import avn.contracts.Event
 import avn.contracts.OcrResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -279,19 +287,60 @@ private fun OnboardingScreen(deps: UiDeps) {
 @Composable
 private fun SettingsScreen(deps: UiDeps) {
     val scope = rememberCoroutineScope()
+    val repository = remember(deps) { SettingsRepository(deps.settings) }
     var values by remember { mutableStateOf(emptyMap<String, String>()) }
-    var saved by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        values = SETTING_FIELDS.associate { (key, _) -> key to (deps.settings.get(key) ?: "") }
+    var prefs by remember { mutableStateOf(AssistantSettings()) }
+    var ready by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+    LaunchedEffect(repository) {
+        try {
+            prefs = repository.settings.first()
+            values = SETTING_FIELDS.associate { (key, _) -> key to (deps.settings.get(key) ?: "") } +
+                (SettingKeys.SPEECH_RATE to prefs.rate.toString())
+            ready = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            status = "Could not read settings."
+            deps.say(status)
+        }
+    }
+    if (!ready) {
+        Text(status.ifEmpty { "Loading settings" })
+        return
     }
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
+        Button(
+            enabled = !saving,
+            onClick = {
+                val levels = SettingsRepository.levels
+                prefs = prefs.copy(verbosity = levels[(levels.indexOf(prefs.verbosity) + 1) % levels.size])
+                status = ""
+            }
+        ) { Text("Verbosity: ${prefs.verbosity}. Tap to change") }
+        PreferenceSwitch("Haptics", prefs.haptics, !saving) {
+            prefs = prefs.copy(haptics = it)
+            status = ""
+        }
+        PreferenceSwitch("Mock mode preference", prefs.mockMode, !saving) {
+            prefs = prefs.copy(mockMode = it)
+            status = ""
+        }
+        Text("Connection preferences apply only to modules that read them. Check the active build before a demo.")
         SETTING_FIELDS.forEach { (key, label) ->
             OutlinedTextField(
                 value = values[key] ?: "",
+                enabled = !saving,
+                visualTransformation = if (key == SettingKeys.API_KEY) {
+                    PasswordVisualTransformation()
+                } else {
+                    VisualTransformation.None
+                },
                 onValueChange = {
                     values = values + (key to it)
-                    saved = false
+                    status = ""
                 },
                 label = { Text(label) },
                 singleLine = true,
@@ -299,15 +348,44 @@ private fun SettingsScreen(deps: UiDeps) {
             )
         }
         Button(
+            enabled = !saving,
             onClick = {
-                scope.launch {
-                    values.forEach { (key, value) -> deps.settings.put(SettingEntity(key, value.trim())) }
-                    saved = true
-                    deps.say("Settings saved.")
+                val rate = SettingsRepository.parseRate(values[SettingKeys.SPEECH_RATE])
+                if (rate == null) {
+                    status = "Enter a speech rate between 0.5 and 2."
+                    deps.say(status)
+                } else {
+                    saving = true
+                    scope.launch {
+                        try {
+                            repository.save(prefs.copy(rate = rate), values)
+                            status = "Settings saved."
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            status = "Could not save settings."
+                        } finally {
+                            saving = false
+                        }
+                        deps.say(status)
+                    }
                 }
             }
         ) { Text("Save") }
-        if (saved) Text("Saved")
+        if (status.isNotEmpty()) Text(status)
+    }
+}
+
+@Composable
+private fun PreferenceSwitch(label: String, value: Boolean, enabled: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Switch(
+            checked = value,
+            onCheckedChange = change,
+            enabled = enabled,
+            modifier = Modifier.semantics { contentDescription = label }
+        )
     }
 }
 

@@ -68,6 +68,9 @@ interface SettingsDao {
 
     @Upsert
     suspend fun put(setting: SettingEntity)
+
+    @Upsert
+    suspend fun putAll(settings: List<SettingEntity>)
 }
 
 @Dao

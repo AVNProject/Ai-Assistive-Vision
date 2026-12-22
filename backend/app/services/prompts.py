@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from app.schemas.api import AskRequest
+from app.schemas.api import AskRequest, ScreenSummarizeRequest
 
 _FILE = re.compile(
     r"\A---\n(?P<meta>.*?)\n---\n+## system\n(?P<system>.*?)\n## user\n(?P<user>.*)\Z", re.DOTALL
@@ -29,6 +29,13 @@ ACTIVITIES = {
     "screen": "using their phone",
 }
 CAMERA_NOTE = "one photo from the chest camera, taken just now, facing the way the person faces."
+# ScreenType -> template. "blocked" has none on purpose: the router refuses it first.
+SCREEN_TEMPLATES = {
+    "chat_list": "screen_chat",
+    "chat_thread": "screen_chat",
+    "feed_post": "screen_post",
+    "other": "screen_generic",
+}
 
 
 class TemplateError(Exception):
@@ -105,5 +112,18 @@ def ask_prompt(directory: Path, request: AskRequest, max_words: int) -> Prompt:
         image_note=CAMERA_NOTE,
         activity=ACTIVITIES.get(context.mode if context else None, "not known"),
         language=LANGUAGES[(context.language if context else None) or "en"],
+        max_words=max_words,
+    )
+
+
+def screen_prompt(directory: Path, request: ScreenSummarizeRequest, max_words: int) -> Prompt:
+    name = SCREEN_TEMPLATES.get(request.screen_type)
+    if name is None:
+        raise TemplateError(f"no template for screen_type {request.screen_type}")
+    return load_template(directory, name).render(
+        package=request.package,
+        image_note="attached" if request.image else "none, use the screen text only",
+        screen_text=request.text,
+        question=request.question or "What is on this screen?",
         max_words=max_words,
     )

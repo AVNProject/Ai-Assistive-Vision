@@ -74,6 +74,7 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AndroidTtsEngine
 import avn.app.voice.EmergencyKeywordDetector
 import avn.app.voice.FakeActionRouter
 import avn.app.voice.FakeEmergencyKeywordDetector
@@ -83,8 +84,11 @@ import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
 import avn.app.voice.NavigationActionRouter
+import avn.app.voice.PlatformTtsBackend
 import avn.app.voice.SttEngine
+import avn.app.voice.VibrationNoTtsFallback
 import avn.app.voice.WakeWord
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -113,9 +117,6 @@ abstract class ModulesModule {
     /** Storage, not a seam: always the Room store (WS03-05). Tests use FakeAlertLogger directly. */
     @Binds
     abstract fun alertLogger(real: RoomAlertLogger): AlertLogger
-
-    @Binds
-    abstract fun speechOutput(fake: FakeSpeaker): SpeechOutput
 
     @Binds
     abstract fun wakeWord(fake: FakeWakeWord): WakeWord
@@ -148,6 +149,24 @@ abstract class ModulesModule {
     abstract fun sos(fake: FakeSos): Sos
 
     companion object {
+        /**
+         * WS13-07. The one speaker, called by the engine only. "tts" in REAL_SEAMS = Android TextToSpeech
+         * ([AndroidTtsEngine] on [PlatformTtsBackend], vibration if no voice is installed); otherwise [FakeSpeaker].
+         */
+        @Provides
+        @Singleton
+        fun speechOutput(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSpeaker
+        ): SpeechOutput = if ("tts" in seams) {
+            val voiceLog = log.asVoiceLog()
+            AndroidTtsEngine(PlatformTtsBackend(context, voiceLog), VibrationNoTtsFallback(context, voiceLog), voiceLog)
+        } else {
+            fake
+        }
+
         @Provides
         @Singleton
         fun frameSource(seams: RealSeams, fake: FakeFrameSource, real: CameraXFrameSource): FrameSource =

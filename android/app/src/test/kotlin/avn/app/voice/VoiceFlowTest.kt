@@ -123,19 +123,29 @@ class VoiceFlowTest {
         assertTrue(flow.onWake(WakeEvent(0, 1f)))
         assertFalse(flow.onWake(WakeEvent(1, 1f)))
         awaitIdle()
-        assertEquals(1, stt.listenCount)
+        assertEquals(SttWithFallback.MAX_ATTEMPTS, stt.listenCount)
     }
 
     @Test
-    fun silenceAndTimeoutReturnToIdleWithAPrompt() {
-        stt.enqueue(SttScript.Silence)
+    fun silenceAsksOnceThenGivesUpAndReturnsToIdle() {
+        stt.enqueue(SttScript.Silence, SttScript.Hang)
         flow.onWake(WakeEvent(0, 1f))
         awaitIdle()
-        stt.enqueue(SttScript.Hang)
-        flow.onWake(WakeEvent(1, 1f))
-        awaitIdle()
-        assertEquals(listOf(VoiceFlow.DIDNT_CATCH, VoiceFlow.DIDNT_CATCH), engine.said)
+        assertEquals(
+            listOf(SttMessages.ASK_AGAIN_SILENCE, SttMessages.finalMessage(SttFailure.SILENCE)),
+            engine.said
+        )
         assertTrue(router.routed.isEmpty())
+    }
+
+    @Test
+    fun repeatAfterSilenceIsRoutedOnce() {
+        stt.enqueue(SttScript.Silence, SttScript.Say("go back"))
+        router.plan = plan(PlanStep.BACK)
+        flow.onWake(WakeEvent(0, 1f))
+        awaitIdle()
+        assertEquals(listOf("go back"), router.routed.map { it.text })
+        assertEquals(listOf(SttMessages.ASK_AGAIN_SILENCE), engine.said)
     }
 
     @Test

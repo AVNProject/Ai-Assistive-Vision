@@ -53,7 +53,7 @@ class FakeSttEngine(private val log: VoiceLog) : SttEngine {
     val partials: Flow<String> = partialFlow.asSharedFlow()
 
     @Volatile
-    var lastFailure: SttFailure = SttFailure.NONE
+    override var lastFailure: SttFailure = SttFailure.NONE
         private set
 
     val listenCount: Int get() = listens.get()

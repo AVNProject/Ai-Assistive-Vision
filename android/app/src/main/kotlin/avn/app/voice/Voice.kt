@@ -29,8 +29,11 @@ interface EmergencyKeywordDetector {
 }
 
 interface SttEngine {
-    /** Null on silence or timeout. */
+    /** Null on silence, error or timeout; [lastFailure] then says why. */
     suspend fun listen(timeoutMs: Long): Transcript?
+
+    /** Why the last [listen] returned null, [SttFailure.NONE] after a transcript. */
+    val lastFailure: SttFailure get() = SttFailure.NONE
 }
 
 interface IntentRouter {

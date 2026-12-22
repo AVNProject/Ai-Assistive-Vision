@@ -54,17 +54,14 @@ class AssistantService : LifecycleService() {
 
     private var wakeLock: PowerManager.WakeLock? = null
 
+    private var pipelineStarted = false
+
     override fun onCreate() {
         super.onCreate()
         registry.modules.keys.forEach { store.dispatch(AppEvent.ModuleHealth(it, Health.OK)) }
         guarded("connectivity") { connectivity.start() }
         guarded("battery") { battery.start() }
         guarded("headset") { headset.start() }
-        // Bound to this service's own lifecycle, not an activity's, so the camera (and the
-        // detection pipeline below) keep running with the screen off and no activity visible --
-        // the chest-mounted, hands-free use this app is built for (android/CLAUDE.md).
-        guarded("camera") { registry.frameSource.bind(this) }
-        guarded("detection_pipeline") { registry.detectionPipeline.start(lifecycleScope) }
         lifecycleScope.launch {
             store.state.map { it.listening }.distinctUntilChanged().collect(::holdWakeLock)
         }
@@ -84,6 +81,14 @@ class AssistantService : LifecycleService() {
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), types)
             store.dispatch(AppEvent.ModuleHealth("service", Health.OK))
+            // Promote first. A refused foreground start must not start the camera.
+            if (!pipelineStarted && (types and ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA) != 0) {
+                guarded("camera") {
+                    registry.frameSource.bind(this)
+                    registry.detectionPipeline.start(lifecycleScope)
+                    pipelineStarted = true
+                }
+            }
             log.log("service", "foreground", fields = mapOf("types" to types, "restart" to (intent == null)))
         } catch (e: Exception) {
             // Seen when the system restarts the service from the background: camera and microphone
@@ -91,6 +96,7 @@ class AssistantService : LifecycleService() {
             log.log("service", "foreground_refused", fields = mapOf("error" to e.javaClass.simpleName))
             store.dispatch(AppEvent.ModuleHealth("service", Health.DOWN))
             stopSelf()
+            return START_NOT_STICKY
         }
         return START_STICKY
     }

@@ -26,7 +26,7 @@ import avn.app.navigation.BackendNavigation
 import avn.app.navigation.FakeHapticCues
 import avn.app.navigation.FakeLocationSource
 import avn.app.navigation.FakeNavigation
-import avn.app.navigation.FusedLocationSource
+import avn.app.navigation.FusedGpsProvider
 import avn.app.navigation.HapticCues
 import avn.app.navigation.LocationSource
 import avn.app.navigation.Navigation
@@ -202,7 +202,7 @@ abstract class ModulesModule {
 
         @Provides
         @Singleton
-        fun locationSource(seams: RealSeams, fake: FakeLocationSource, real: FusedLocationSource): LocationSource =
+        fun locationSource(seams: RealSeams, fake: FakeLocationSource, real: FusedGpsProvider): LocationSource =
             if ("location" in seams) real else fake
 
         @Provides

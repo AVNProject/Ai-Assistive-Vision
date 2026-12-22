@@ -1,0 +1,12 @@
+{
+  "status": "PROPOSED",
+  "source": "WS20-04 (AVN-120). Starting values; tune on the field walk of the pre-tested route.",
+  "movingIntervalMs": 1000,
+  "stationaryIntervalMs": 3000,
+  "maxAccuracyM": 30,
+  "stationaryRadiusM": 8,
+  "stationaryAfterMs": 20000,
+  "noFixAfterMs": 15000,
+  "freshFixTimeoutMs": 5000,
+  "maxCachedAgeMs": 60000
+}

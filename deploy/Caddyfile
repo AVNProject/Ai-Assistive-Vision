@@ -1,0 +1,22 @@
+{$AVN_DOMAIN} {
+    request_body {
+        max_size 8KB
+    }
+    @health {
+        method GET
+        path /health
+    }
+    @intent {
+        method POST
+        path /intent
+    }
+    handle @health {
+        reverse_proxy api:8000
+    }
+    handle @intent {
+        reverse_proxy api:8000
+    }
+    handle {
+        respond 404
+    }
+}

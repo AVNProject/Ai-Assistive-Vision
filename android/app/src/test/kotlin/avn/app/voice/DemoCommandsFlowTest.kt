@@ -45,7 +45,7 @@ class DemoCommandsFlowTest {
     private val logger = JsonLinesLogger(RuntimeEnvironment.getApplication())
 
     /** A fresh app per command, so the engine's cooldowns never carry over between two of them. */
-    private inner class Rig(online: Boolean = false) {
+    private inner class Rig {
         val wake = FakeWakeWord(silentVoiceLog)
         val stt = FakeSttEngine(silentVoiceLog)
         val speaker = FakeSpeaker(silentVoiceLog)
@@ -63,7 +63,7 @@ class DemoCommandsFlowTest {
         val flow: VoiceFlow = VoiceFlow(
             wake,
             stt,
-            RuleIntentRouter(local, isOnline = { online }),
+            RuleIntentRouter(local, isOnline = { false }),
             ActionDispatcher.of(engine, silentVoiceLog, *stubs.all()),
             engine,
             scope
@@ -96,7 +96,7 @@ class DemoCommandsFlowTest {
         Demo(8, "Summarize these.", listOf(PlanStep.SUMMARIZE to null), says = listOf("Summarizing.", SCREEN)),
         Demo(8, "Open Facebook.", listOf(PlanStep.LAUNCH_APP to "Facebook"), says = listOf("Opening Facebook.")),
         // The countdown is the SOS module's own speech, so the voice flow stays silent.
-        Demo(9, "SOS!", listOf(PlanStep.SOS to null)),
+        Demo(9, "Help, SOS.", listOf(PlanStep.SOS to null)),
         Demo(9, "Cancel.", local = LocalCommand.CANCEL)
     )
 
@@ -149,17 +149,15 @@ class DemoCommandsFlowTest {
     }
 
     /**
-     * Two lines of the demo script match no rule today. They are pinned here so the gap is visible and this test
+     * One line of the demo script matches no rule today. It is pinned here so the gap is visible and this test
      * fails, to be updated, once a rule is added. See tests/e2e/voice-demo-commands.md.
      */
     @Test
-    fun knownGapsAreSpokenAndDoNothing() {
-        for (phrase in listOf("Help, SOS.", "Open Facebook and summarize this post.")) {
-            val rig = Rig(online = false)
-            rig.hear(phrase)
-            assertTrue(phrase, rig.stubs.calls.isEmpty())
-            assertEquals(phrase, listOf("I can't do that offline."), rig.speaker.spokenTexts)
-        }
+    fun aKnownGapIsSpokenAndDoesNothing() {
+        val rig = Rig()
+        rig.hear("Open Facebook and summarize this post.")
+        assertTrue(rig.stubs.calls.isEmpty())
+        assertEquals(listOf("I can't do that offline."), rig.speaker.spokenTexts)
     }
 
     private companion object {

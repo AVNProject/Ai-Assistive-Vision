@@ -12,11 +12,9 @@ Say the wake word, wait for the sound, then speak. Until the wake word is ready,
 | 8 | **Scroll down.** | "Scrolling down." |
 | 8 | **Summarize these.** | A short summary |
 | 8 | **Open Facebook.** Say **yes**, then **Summarize this.** | A summary of the post |
-| 9 | **SOS.** | A 10-second countdown |
+| 9 | **Help, SOS.** | A 10-second countdown |
 | 9 | **Cancel.** | The countdown stops and nothing is sent |
 
 If it did not hear you: wait for its question, then say it again, slower.
-
-**Do not say "Help, SOS" as one phrase: it does not start SOS yet.** Say "SOS" or "Help me".
 
 SOS sends only to the team's own phones. For a real emergency, use a phone to call for help.

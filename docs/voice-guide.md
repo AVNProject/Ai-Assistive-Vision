@@ -44,7 +44,7 @@ Three rules explain most of the behaviour:
 | "Read my new messages" | Opens WhatsApp and reads it, after a yes | Yes |
 | "Read the screen", "Scroll down", "Go back" | Reads or moves the screen | Yes |
 | "Summarize this" | Short summary of the screen | No |
-| "SOS", "Help me", "Emergency" | Starts the SOS countdown | Yes |
+| "SOS", "Help me", "Help, SOS", "Emergency" | Starts the SOS countdown | Yes |
 | "Cancel", "Stop", "Repeat that" | Cancels, stops talking, says it again | Yes |
 | "Louder", "Quieter", "Faster", "Slower" | Changes the voice | Yes |
 
@@ -90,7 +90,6 @@ Real or fake parts are chosen at build time with `REAL_SEAMS` (`tts`, `stt`, `sm
 
 - English only. A few Arabic words are accepted as yes or no.
 - No real wake word yet. Use the debug button.
-- **"Help, SOS" does not start SOS**, although the demo script uses it. Say "SOS" or "Help me".
 - "Open Facebook and summarize this post" matches no rule and needs the cloud. Say "Open Facebook", then "Summarize this".
 - After "Open `<app>`" the phone asks for a yes, which the demo script does not show.
 - The microphone may hear the phone's own voice in the "say it again" case. Pausing it is WS11-06.

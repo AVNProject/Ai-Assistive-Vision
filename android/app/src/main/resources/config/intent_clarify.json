@@ -1,0 +1,6 @@
+{
+  "status": "PROPOSED",
+  "source": "WS14-08 (AVN-226). Starting values; tune with real recognizer confidences from the WS14-10 run.",
+  "lowConfidence": 0.5,
+  "replyTimeoutMs": 6000
+}

@@ -134,7 +134,7 @@ class AndroidSttEngineTest {
     @Test
     fun errorCodesMapToFailures() {
         val expected = mapOf(
-            RecognizerErrors.NO_MATCH to SttFailure.SILENCE,
+            RecognizerErrors.NO_MATCH to SttFailure.NO_MATCH,
             RecognizerErrors.SPEECH_TIMEOUT to SttFailure.SILENCE,
             RecognizerErrors.RECOGNIZER_BUSY to SttFailure.BUSY,
             RecognizerErrors.TOO_MANY_REQUESTS to SttFailure.BUSY,

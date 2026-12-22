@@ -50,7 +50,8 @@ object RecognizerErrors {
     const val LANGUAGE_UNAVAILABLE = 13
 
     fun toFailure(code: Int): SttFailure = when (code) {
-        NO_MATCH, SPEECH_TIMEOUT -> SttFailure.SILENCE
+        NO_MATCH -> SttFailure.NO_MATCH
+        SPEECH_TIMEOUT -> SttFailure.SILENCE
         RECOGNIZER_BUSY, TOO_MANY_REQUESTS -> SttFailure.BUSY
         INSUFFICIENT_PERMISSIONS -> SttFailure.NO_PERMISSION
         NETWORK, NETWORK_TIMEOUT, SERVER, SERVER_DISCONNECTED -> SttFailure.NETWORK
@@ -81,7 +82,7 @@ class AndroidSttEngine(
     val partials: Flow<String> = partialFlow.asSharedFlow()
 
     @Volatile
-    var lastFailure: SttFailure = SttFailure.NONE
+    override var lastFailure: SttFailure = SttFailure.NONE
         private set
 
     override suspend fun listen(timeoutMs: Long): Transcript? {

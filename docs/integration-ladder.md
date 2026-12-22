@@ -58,7 +58,7 @@ selected.
 | S3 | Tracker -> engine (`Event`, `EngineInput.submit`) | Event fixtures in `contracts/fixtures/events/`, scenario timelines | `IouTracker` + `TrackEventBuilder` | `REAL_SEAMS=tracker` | Mostafa O., Marwan | 1, 3 |
 | S4 | Engine -> speaker (`SpeechOutput`) | `FakeSpeaker` | Android `TextToSpeech` wrapper (WS13-02) | DI binding | Marwan, Boda | 1, 3 |
 | S5 | Wake word -> voice flow (`WakeWord`) | `FakeWakeWord` (debug button) | Library chosen in TD-002 | DI binding | Boda, Boda | 4 |
-| S6 | STT -> intent router (`SttEngine`, `Transcript`) | `FakeSttEngine` (typed text) | Android `SpeechRecognizer` | DI binding | Boda, Mostafa S. | 4 |
+| S6 | STT -> intent router (`SttEngine`, `Transcript`) | `FakeSttEngine` (typed text) | `AndroidSttEngine` on `SpeechRecognizer` (WS12-04) | `REAL_SEAMS=stt` | Boda, Mostafa S. | 4 |
 | S7 | App -> backend (9 endpoints, `ApiEnvelope`) | Mock backend (`MOCK_MODE=true`, `X-Mock-Scenario`) | Deployed backend | Settings: base URL, mock scenario | Mostafa S., Mahmoud | 2, 5 |
 | S8 | Backend -> VLM (`VlmProvider`) | `MockProvider` | Primary and fallback providers | `MOCK_MODE`, `VLM_PROVIDER` | Mahmoud, Mostafa S. | 5 |
 | S9 | Screen reader -> screen ladder (`ScreenSnapshot`) | Snapshot fixtures, mock messaging app | AccessibilityService | DI binding | Loay, Marwan | 6 |

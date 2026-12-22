@@ -74,6 +74,7 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AndroidSttEngine
 import avn.app.voice.EmergencyKeywordDetector
 import avn.app.voice.FakeActionRouter
 import avn.app.voice.FakeEmergencyKeywordDetector
@@ -83,8 +84,10 @@ import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
 import avn.app.voice.NavigationActionRouter
+import avn.app.voice.PlatformRecognizerBackend
 import avn.app.voice.SttEngine
 import avn.app.voice.WakeWord
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -124,9 +127,6 @@ abstract class ModulesModule {
     abstract fun emergencyKeywordDetector(fake: FakeEmergencyKeywordDetector): EmergencyKeywordDetector
 
     @Binds
-    abstract fun sttEngine(fake: FakeSttEngine): SttEngine
-
-    @Binds
     abstract fun intentRouter(fake: FakeIntentRouter): IntentRouter
 
     @Binds
@@ -148,6 +148,20 @@ abstract class ModulesModule {
     abstract fun sos(fake: FakeSos): Sos
 
     companion object {
+        /** WS12-04. "stt" in REAL_SEAMS = Android SpeechRecognizer, English, on-device preferred. */
+        @Provides
+        @Singleton
+        fun sttEngine(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSttEngine
+        ): SttEngine = if ("stt" in seams) {
+            AndroidSttEngine(PlatformRecognizerBackend(context, log.asVoiceLog()), log = log.asVoiceLog())
+        } else {
+            fake
+        }
+
         @Provides
         @Singleton
         fun frameSource(seams: RealSeams, fake: FakeFrameSource, real: CameraXFrameSource): FrameSource =

@@ -17,6 +17,7 @@ import avn.app.data.AvnDatabase
 import avn.app.data.KnownPeopleDao
 import avn.app.data.MIGRATION_1_2
 import avn.app.data.RoomAlertLogger
+import avn.app.data.SettingKeys
 import avn.app.data.SettingsDao
 import avn.app.data.api.ApiClient
 import avn.app.data.api.BackendClient
@@ -49,6 +50,9 @@ import avn.app.sos.FakeSmsSender
 import avn.app.sos.FakeSos
 import avn.app.sos.FakeSosLocationFixer
 import avn.app.sos.FusedLocationProvider
+import avn.app.sos.PlatformSmsTransport
+import avn.app.sos.SmsManagerSender
+import avn.app.sos.SmsRecipients
 import avn.app.sos.SmsSender
 import avn.app.sos.Sos
 import avn.app.sos.SosLocationFixer
@@ -85,6 +89,7 @@ import avn.app.voice.IntentRouter
 import avn.app.voice.NavigationActionRouter
 import avn.app.voice.SttEngine
 import avn.app.voice.WakeWord
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -256,14 +261,25 @@ abstract class ModulesModule {
         }
 
         /**
-         * WS21-01. Fake by default. The real `SmsManager` sender is WS21-06; until it exists "sms" in
-         * REAL_SEAMS falls back to the fake and logs it, like [faceEmbedder].
+         * WS21-06. Fake by default. "sms" in REAL_SEAMS = `SmsManager`, to the team numbers in settings only
+         * (emergency numbers are always removed, see [SmsRecipients]).
          */
         @Provides
         @Singleton
-        fun smsSender(seams: RealSeams, fake: FakeSmsSender, log: JsonLinesLogger): SmsSender {
-            if ("sms" in seams) log.log("sms", "real_sender_unavailable")
-            return fake
+        fun smsSender(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            settings: SettingsDao,
+            fake: FakeSmsSender,
+            log: JsonLinesLogger
+        ): SmsSender = if ("sms" in seams) {
+            SmsManagerSender(
+                PlatformSmsTransport(context),
+                allowedNumbers = { SmsRecipients.parseAllowed(settings.get(SettingKeys.EMERGENCY_CONTACTS)) },
+                log = log.asVoiceLog()
+            )
+        } else {
+            fake
         }
 
         /** WS21-01/05. Same "location" seam as [locationSource]: the real fixer reads the bound [LocationSource]. */

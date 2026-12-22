@@ -1,0 +1,5 @@
+{
+  "status": "PROPOSED",
+  "source": "WS21-02 (AVN-281). Board: configurable 10 s cancel window. Tune after the WS21-10 field run.",
+  "countdownMs": 10000
+}

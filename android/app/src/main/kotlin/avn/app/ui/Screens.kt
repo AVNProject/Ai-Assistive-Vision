@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import avn.app.BuildConfig
 import avn.app.core.consent.ConsentScope
 import avn.app.core.permissions.Access
+import avn.app.core.permissions.PermissionCoordinator
 import avn.app.core.service.AssistantService
 import avn.app.data.AlertLogEntity
 import avn.app.data.SettingEntity
@@ -199,10 +200,16 @@ private fun ReadTextScreen(deps: UiDeps) {
 private fun OnboardingScreen(deps: UiDeps) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
-    var pending by remember { mutableStateOf<Access?>(null) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val coordinator = remember(deps) {
+        PermissionCoordinator(deps.permissions::isGranted, deps.consent, deps::say)
+    }
+    var pending by rememberSaveable { mutableStateOf<Access?>(null) }
+    var feedback by rememberSaveable { mutableStateOf("") }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
         val access = pending
-        if (!granted && access != null) deps.say(access.deniedSpeech)
+        pending = null
+        val granted = access != null && access.permission?.let { results[it] } == true
+        if (access != null) feedback = coordinator.result(access, granted)
         if (granted && access == Access.CAMERA) {
             (context as? ComponentActivity)?.let(deps::bindCamera)
         }
@@ -225,25 +232,31 @@ private fun OnboardingScreen(deps: UiDeps) {
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Text("Permissions", style = MaterialTheme.typography.titleMedium)
+        if (feedback.isNotBlank()) Text(feedback)
         key(refresh) {
             Access.entries.forEach { access ->
                 val granted = deps.permissions.isGranted(access)
+                if (!granted && access.permission != null) Text(coordinator.rationale(access))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${access.label}: ${if (granted) "granted" else "missing"}", Modifier.weight(1f))
                     Button(
-                        enabled = !granted,
+                        enabled = !granted && pending == null,
                         onClick = {
                             // WS17-01: accessibility needs spoken steps (and "restricted settings" when sideloaded).
                             val guidance = when (access) {
                                 Access.ACCESSIBILITY -> deps.permissions.accessibilityGuidance()
                                 else -> null
                             }
-                            deps.say(guidance ?: access.label)
                             val permission = access.permission
                             if (permission != null) {
-                                pending = access
-                                launcher.launch(permission)
+                                var launched = false
+                                feedback = coordinator.request(access) { permissions ->
+                                    launcher.launch(permissions)
+                                    launched = true
+                                }
+                                if (launched) pending = access
                             } else {
+                                deps.say(guidance ?: access.label)
                                 val opened = runCatching {
                                     context.startActivity(deps.permissions.settingsIntent(access))
                                 }

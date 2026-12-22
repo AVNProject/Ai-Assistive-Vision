@@ -2,10 +2,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, PositiveInt, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.keys import HASH_PATTERN
+
+DEFAULT_SPEECH_WORDS = 50
 
 
 class Settings(BaseSettings):
@@ -45,6 +47,17 @@ class Settings(BaseSettings):
             "sos": 2.0,
         }
     )
+    # Longest spoken AI answer per endpoint, in words (WS15-05). PROPOSED starting values: about
+    # 2.5 words a second, so 50 words is about 20 s. Override with SPEECH_MAX_WORDS='{"ask": 40}'
+    # (JSON). Unknown endpoints use DEFAULT_SPEECH_WORDS.
+    speech_max_words: dict[str, PositiveInt] = Field(
+        default_factory=lambda: {
+            "describe": 45,
+            "ask": 50,
+            "screen_summarize": 80,
+            "intent": 25,
+        }
+    )
     # Request bodies above this are refused with 413 before parsing. 600 KB covers the
     # contract's 400,000-char base64 image plus the other fields (WS22-07).
     max_body_bytes: int = Field(default=600_000, gt=0)
@@ -57,6 +70,10 @@ class Settings(BaseSettings):
         """Seconds the gateway waits for this endpoint's provider: never above the ceiling."""
         budget = self.endpoint_budgets_s.get(endpoint, self.provider_timeout_s)
         return min(max(budget, 0.001), self.provider_timeout_s)
+
+    def speech_words_for(self, endpoint: str) -> int:
+        """Word cap for this endpoint's spoken answer."""
+        return self.speech_max_words.get(endpoint, DEFAULT_SPEECH_WORDS)
 
     @field_validator("app_api_key_hashes")
     @classmethod

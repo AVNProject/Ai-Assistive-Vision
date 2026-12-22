@@ -31,7 +31,8 @@ class RuleIntentParserTest {
     fun emergencyPhrasesAlwaysRouteToSos() {
         val phrases = phraseList(
             "SOS|sos!|S.O.S.|Help!|help me|I need help|This is an emergency!",
-            "Hey, call for help please|I'm in danger|EMERGENCY|send help|Help me now"
+            "Hey, call for help please|I'm in danger|EMERGENCY|send help|Help me now",
+            "Help, SOS.|help sos|SOS, help!|Help, S.O.S."
         )
         for (phrase in phrases) {
             assertEquals(phrase, listOf(PlanStep.SOS to null), stepsOf(phrase))
@@ -42,7 +43,8 @@ class RuleIntentParserTest {
     @Test
     fun emergencyNearMissesAreNotSos() {
         val phrases = phraseList(
-            "help me find my keys|I need help finding the door|emergency exit|read the sos message|helpful|helper"
+            "help me find my keys|I need help finding the door|emergency exit|read the sos message|helpful|helper",
+            "help me send the sos message|what does sos mean|help with the sos settings"
         )
         for (phrase in phrases) {
             assertFalse(phrase, isSos(phrase))

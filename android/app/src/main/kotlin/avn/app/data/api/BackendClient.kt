@@ -6,18 +6,20 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 
 /** Backend address and per-install key. Provider keys never live on the phone. */
 data class BackendConfig(
@@ -30,6 +32,9 @@ data class BackendConfig(
 /**
  * OkHttp implementation of [ApiClient].
  *
+ * One deadline (server timeout plus one second) covers the first attempt and its retry together. Cancelling the
+ * coroutine, for example from `withTimeout`, aborts the connection at once instead of waiting for it.
+ *
  * Logs metadata only (endpoint, status, latency, request id), never bodies, images, text,
  * embeddings or coordinates.
  */
@@ -37,13 +42,13 @@ class BackendClient(
     private val config: BackendConfig,
     private val consent: ConsentGate,
     http: OkHttpClient = OkHttpClient(),
-    private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {},
     private val newRequestId: () -> String = { "req_" + UUID.randomUUID().toString().replace("-", "").take(16) }
 ) : ApiClient {
+    private val deadlineMs = config.serverTimeoutMs + 1_000
     private val http: OkHttpClient =
         http.newBuilder()
-            .callTimeout(config.serverTimeoutMs + 1_000, TimeUnit.MILLISECONDS)
+            .callTimeout(deadlineMs, TimeUnit.MILLISECONDS)
             .retryOnConnectionFailure(false) // this class owns the single retry
             .build()
 
@@ -56,29 +61,25 @@ class BackendClient(
         }
         val requestId = newRequestId()
         val request = build(endpoint, body, requestId)
-        return withContext(io) {
+        val started = System.nanoTime()
+        return try {
+            execute(endpoint, request, deadlineMs)
+        } catch (first: IOException) {
+            val leftMs = deadlineMs - elapsedMs(started)
+            // Timed out: waiting twice would leave the user in silence too long.
+            if (first is InterruptedIOException || leftMs <= 0) return timeout(endpoint, requestId)
+            // Connection dropped before an answer: retry once, in the time that is left.
             try {
-                execute(endpoint, request)
-            } catch (first: IOException) {
-                if (first is InterruptedIOException) {
-                    // Timed out: waiting twice would leave the user in silence too long.
-                    timeout(endpoint, requestId)
-                } else {
-                    // Connection dropped before an answer: retry once.
-                    try {
-                        execute(endpoint, request)
-                    } catch (second: IOException) {
-                        if (second is InterruptedIOException) {
-                            timeout(endpoint, requestId)
-                        } else {
-                            log("""{"request_id":"$requestId","endpoint":"${endpoint.path}","outcome":"network"}""")
-                            ApiResult.Fallback(endpoint.fallbackMessage, ErrorCode.PROVIDER_ERROR, requestId)
-                        }
-                    }
-                }
+                execute(endpoint, request, leftMs)
+            } catch (second: IOException) {
+                if (second is InterruptedIOException) return timeout(endpoint, requestId)
+                log("""{"request_id":"$requestId","endpoint":"${endpoint.path}","outcome":"network"}""")
+                ApiResult.Fallback(endpoint.fallbackMessage, ErrorCode.PROVIDER_ERROR, requestId)
             }
         }
     }
+
+    private fun elapsedMs(sinceNanos: Long) = (System.nanoTime() - sinceNanos) / 1_000_000
 
     private fun timeout(endpoint: Endpoint, requestId: String): ApiResult {
         log("""{"request_id":"$requestId","endpoint":"${endpoint.path}","outcome":"timeout"}""")
@@ -102,12 +103,27 @@ class BackendClient(
         }
     }
 
-    private fun execute(endpoint: Endpoint, request: Request): ApiResult {
+    private suspend fun execute(endpoint: Endpoint, request: Request, timeoutMs: Long): ApiResult {
         val started = System.nanoTime()
-        http.newCall(request).execute().use { response ->
+        val call = http.newCall(request)
+        call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
+        return suspendCancellableCoroutine { waiting ->
+            waiting.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) = waiting.resumeWithException(e)
+
+                // Everything is caught: an exception left here would never reach the waiting caller.
+                override fun onResponse(call: Call, response: Response) =
+                    waiting.resumeWith(runCatching { read(endpoint, request, response, started) })
+            })
+        }
+    }
+
+    private fun read(endpoint: Endpoint, request: Request, response: Response, started: Long): ApiResult {
+        response.use {
             val raw = response.body.string()
             val requestId = request.header("X-Request-Id")
-            val ms = (System.nanoTime() - started) / 1_000_000
+            val ms = elapsedMs(started)
             log(
                 """{"request_id":"$requestId","endpoint":"${endpoint.path}","status":${response.code},"latency_ms":$ms}"""
             )

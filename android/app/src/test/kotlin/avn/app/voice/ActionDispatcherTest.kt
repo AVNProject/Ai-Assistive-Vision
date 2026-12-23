@@ -55,7 +55,11 @@ class ActionDispatcherTest {
 
     @Test
     fun resultsAreSpokenThroughTheEngineWithTheirType() {
-        run(PlanStep.DESCRIBE to null)
+        val describing = ActionDispatcher(
+            engine,
+            mapOf(PlanStep.DESCRIBE to StepHandler { StepResult.Say("A door.", EventType.SCENE_ANSWER) })
+        )
+        runBlocking { describing.execute(ActionPlan(listOf(PlanStepItem(PlanStep.DESCRIBE)), false)) }
         val spoken = engine.said.single()
         assertEquals(EventType.SCENE_ANSWER, spoken.type)
         assertTrue(spoken.userRequested)
@@ -63,11 +67,44 @@ class ActionDispatcherTest {
 
     @Test
     fun multiStepPlanRunsInOrder() {
+        val ran = mutableListOf<PlanStep>()
+        val working = StepHandler {
+            ran += it.step
+            StepResult.Done
+        }
+        val steps = listOf(PlanStep.LAUNCH_APP, PlanStep.WAIT, PlanStep.READ_SCREEN)
+        runBlocking {
+            ActionDispatcher(engine, steps.associateWith { working })
+                .execute(ActionPlan(steps.map { PlanStepItem(it) }, false))
+        }
+        assertEquals(steps, ran)
+    }
+
+    @Test
+    fun everyStubSaysItIsUnavailable() {
+        for (step in PlanStep.entries) {
+            engine.said.clear()
+            logged.clear()
+            run(step to "x")
+            assertEquals(step.name, 1, engine.said.size)
+            assertTrue(step.name, engine.said.single().text.contains("not connected yet"))
+            assertEquals(step.name, "unavailable", logged.single()["result"])
+        }
+    }
+
+    @Test
+    fun sosStubSaysThatNoHelpWasRequested() {
+        run(PlanStep.SOS to null)
+        val spoken = engine.said.single()
+        assertEquals("SOS is not connected yet. No message was sent.", spoken.text)
+        assertTrue(spoken.userRequested)
+    }
+
+    @Test
+    fun unavailableStepStopsThePlan() {
         run(PlanStep.LAUNCH_APP to "WhatsApp", PlanStep.WAIT to null, PlanStep.READ_SCREEN to null)
-        assertEquals(
-            listOf(PlanStep.LAUNCH_APP, PlanStep.WAIT, PlanStep.READ_SCREEN),
-            stubs.calls.map { it.second.step }
-        )
+        assertEquals(listOf(PlanStep.LAUNCH_APP), stubs.calls.map { it.second.step })
+        assertEquals(listOf("Controlling apps is not connected yet."), engine.said.map { it.text })
     }
 
     @Test

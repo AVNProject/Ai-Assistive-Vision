@@ -25,7 +25,8 @@ import org.robolectric.annotation.Config
 /**
  * WS14-10 (AVN-228): the voice lines of demo scenarios 1, 7, 8 and 9 (docs/demo-script.md), from the wake word to
  * the speaker. Real: [VoiceFlow], [RuleIntentRouter], [ActionDispatcher], the priority engine. Fake: wake word,
- * speech recognition, the speaker, and the modules behind each step ([StubHandlers]).
+ * speech recognition, the speaker, and the modules behind each step: screen control and SOS act without speaking,
+ * the others are the app's [StubHandlers].
  *
  * Each command appends one line to `build/reports/demo-commands.jsonl`. Its times are laptop times with fakes: they
  * show the flow adds no delay of its own and say nothing about a phone.
@@ -64,10 +65,16 @@ class DemoCommandsFlowTest {
             wake,
             stt,
             RuleIntentRouter(local, isOnline = { false }),
-            ActionDispatcher.of(engine, silentVoiceLog, *stubs.all()),
+            ActionDispatcher.of(engine, silentVoiceLog, *modules()),
             engine,
             scope
         )
+
+        private fun modules() = StepOwner.entries.map { owner ->
+            val stub = stubs.handlerFor(owner)
+            val acts = owner == StepOwner.SCREEN || owner == StepOwner.SOS
+            owner.steps to StepHandler { item -> stub.handle(item).let { if (acts) StepResult.Done else it } }
+        }.toTypedArray()
 
         fun hear(phrase: String): Long = runBlocking {
             stt.enqueue(SttScript.Say(phrase))

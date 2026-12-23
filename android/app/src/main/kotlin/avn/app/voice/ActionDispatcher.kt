@@ -20,6 +20,9 @@ sealed interface StepResult {
 
     /** Could not run; [message] is spoken and the rest of the plan is skipped. */
     data class Failed(val message: String) : StepResult
+
+    /** Nothing is connected to do this yet; [message] says so and the rest of the plan is skipped. */
+    data class Unavailable(val message: String) : StepResult
 }
 
 /** One owner module's side of a plan step. */
@@ -32,7 +35,7 @@ fun interface StepHandler {
  *
  * - Every whitelisted step has one owner (see [StepOwner]); registering two handlers for one step is an error.
  * - Results become [SpeechCandidate]s through [EngineInput]: nothing here speaks directly (rule 2).
- * - A step with no handler, a failed step or a handler that throws speaks one fallback and stops the plan, so the
+ * - A step with no handler, an unavailable or failed step, or a handler that throws speaks one fallback and stops the plan, so the
  *   user never hears half a plan run silently.
  * - Confirmation is not handled here: plans with `requiresConfirmation` are held back before they arrive (WS14-09).
  * - Logs carry step names and outcomes, never args (an arg can be a destination or a contact name).
@@ -70,6 +73,10 @@ class ActionDispatcher(
                     say(result.message)
                     return
                 }
+                is StepResult.Unavailable -> {
+                    say(result.message)
+                    return
+                }
             }
         }
     }
@@ -81,6 +88,7 @@ class ActionDispatcher(
         StepResult.Done -> "done"
         is StepResult.Say -> "say"
         is StepResult.Failed -> "failed"
+        is StepResult.Unavailable -> "unavailable"
     }
 
     companion object {
@@ -116,21 +124,24 @@ enum class StepOwner(val steps: Set<PlanStep>) {
 
 /**
  * Stub handlers for every owner, so the voice flow runs end to end before the modules exist. Each one records what it
- * got and answers with a fixed sentence. Real handlers replace them one owner at a time.
+ * got and answers [StepResult.Unavailable]: it did nothing, so it always says so. Real handlers replace them one owner at a time.
  */
 class StubHandlers {
     val calls = mutableListOf<Pair<StepOwner, PlanStepItem>>()
 
     fun handlerFor(owner: StepOwner) = StepHandler { item ->
         synchronized(calls) { calls += owner to item }
-        when (owner) {
-            StepOwner.SCREEN -> StepResult.Done
-            StepOwner.READ -> StepResult.Say("Screen reading is not connected yet.", EventType.SCREEN_SUMMARY)
-            StepOwner.NAVIGATE -> StepResult.Say("Navigation is not connected yet.", EventType.NAV_INSTRUCTION)
-            StepOwner.SOS -> StepResult.Done
-            StepOwner.DESCRIBE -> StepResult.Say("Scene description is not connected yet.", EventType.SCENE_ANSWER)
-            StepOwner.ASK -> StepResult.Say("Questions about the scene are not connected yet.", EventType.SCENE_ANSWER)
-        }
+        StepResult.Unavailable(
+            when (owner) {
+                StepOwner.SCREEN -> "Controlling apps is not connected yet."
+                StepOwner.READ -> "Screen reading is not connected yet."
+                StepOwner.NAVIGATE -> "Navigation is not connected yet."
+                // Silence here could leave the user waiting for help that was never requested.
+                StepOwner.SOS -> "SOS is not connected yet. No message was sent."
+                StepOwner.DESCRIBE -> "Scene description is not connected yet."
+                StepOwner.ASK -> "Answering questions is not connected yet."
+            }
+        )
     }
 
     fun all(): Array<Pair<Set<PlanStep>, StepHandler>> =

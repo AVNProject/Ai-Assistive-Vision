@@ -53,6 +53,23 @@ class ConversationStateTest {
     }
 
     @Test
+    fun unresolvedFollowUpKeepsTheRemainingAllowance() {
+        state.recordAnswer("You have two new messages.")
+        repeat(3) { assertNull(resolver.resolve("scroll down")) }
+        assertNull(resolver.resolve("read the screen again"))
+        repeat(2) { assertTrue(resolver.resolve("read it again") is FollowUpResolver.Resolution.Repeat) }
+        assertNull(resolver.resolve("read it again"))
+    }
+
+    @Test
+    fun repeatWithNoAnswerKeepsTheRemainingAllowance() {
+        state.recordPlan(openWhatsApp)
+        repeat(3) { assertNull(resolver.resolve("read it again")) }
+        repeat(2) { assertTrue(resolver.resolve("scroll down") is FollowUpResolver.Resolution.Plan) }
+        assertNull(resolver.resolve("scroll down"))
+    }
+
+    @Test
     fun scrollFollowUpStaysInTheCurrentApp() {
         state.recordPlan(openWhatsApp)
         val plan = (resolver.resolve("scroll up") as FollowUpResolver.Resolution.Plan).plan

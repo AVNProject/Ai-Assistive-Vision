@@ -84,13 +84,17 @@ class ConversationState(
         if (followUpsLeft == 0) followUpsLeft = maxFollowUps
     }
 
-    /** A follow-up command uses the context: returns it and counts one use, or null when expired or used up. */
-    fun useForFollowUp(): ConversationContext? = synchronized(lock) {
+    /**
+     * Resolves a follow-up against the live context. One use is counted only when [resolve] returns something, so a
+     * follow-up that cannot be answered leaves the allowance alone. Null when unresolved, expired or used up.
+     */
+    fun <T : Any> useForFollowUp(resolve: (ConversationContext) -> T?): T? = synchronized(lock) {
         val live = liveOrNull() ?: return@synchronized null
+        val resolved = resolve(live) ?: return@synchronized null
         followUpsLeft--
         log("context", "follow_up", mapOf("left" to followUpsLeft))
         if (followUpsLeft <= 0) context = null
-        live
+        resolved
     }
 
     fun clear() = synchronized(lock) {
@@ -141,24 +145,24 @@ class FollowUpResolver(private val state: ConversationState) {
             in READ_AGAIN_SCREEN -> Kind.READ_SCREEN
             else -> return null
         }
-        if (state.current == null) return null
-        val context = state.useForFollowUp() ?: return null
-        return when (kind) {
-            Kind.REPEAT -> context.lastAnswer?.let(Resolution::Repeat)
-            Kind.SCROLL_DOWN, Kind.SCROLL_UP -> context.currentApp?.let {
-                Resolution.Plan(
-                    ActionPlan(
-                        listOf(
-                            PlanStepItem(PlanStep.SCROLL, if (kind == Kind.SCROLL_DOWN) "down" else "up"),
-                            PlanStepItem(PlanStep.READ_SCREEN)
-                        ),
-                        false
-                    )
+        return state.useForFollowUp { resolve(kind, it) }
+    }
+
+    private fun resolve(kind: Kind, context: ConversationContext): Resolution? = when (kind) {
+        Kind.REPEAT -> context.lastAnswer?.let(Resolution::Repeat)
+        Kind.SCROLL_DOWN, Kind.SCROLL_UP -> context.currentApp?.let {
+            Resolution.Plan(
+                ActionPlan(
+                    listOf(
+                        PlanStepItem(PlanStep.SCROLL, if (kind == Kind.SCROLL_DOWN) "down" else "up"),
+                        PlanStepItem(PlanStep.READ_SCREEN)
+                    ),
+                    false
                 )
-            }
-            Kind.READ_SCREEN -> context.currentApp?.let {
-                Resolution.Plan(ActionPlan(listOf(PlanStepItem(PlanStep.READ_SCREEN)), false))
-            }
+            )
+        }
+        Kind.READ_SCREEN -> context.currentApp?.let {
+            Resolution.Plan(ActionPlan(listOf(PlanStepItem(PlanStep.READ_SCREEN)), false))
         }
     }
 

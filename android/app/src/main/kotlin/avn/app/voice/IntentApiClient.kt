@@ -38,7 +38,8 @@ data class IntentContext(
  *
  * - Offline: no request at all; returns the "can't do that offline" clarification.
  * - One call through [ApiClient] (consent, X-API-Key, single retry, envelope parsing live there), bounded by
- *   [budgetMs] (5 s, board acceptance) on top.
+ *   [budgetMs] (5 s, board acceptance) end to end: when it runs out the request
+ *   is aborted, whether it is the first attempt or the retry.
  * - The returned plan is untrusted LLM output: it goes through [ActionPlanValidator.parse] (step whitelist,
  *   risky-tap confirmation), never through a plain JSON decode.
  * - Any failure (timeout, fallback envelope, garbage) becomes a plan with a spoken clarification, never an exception.

@@ -10,6 +10,7 @@ import avn.contracts.ActionPlan
 import avn.contracts.PlanStep
 import avn.contracts.Transcript
 import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -18,6 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,6 +112,32 @@ class IntentApiClientTest {
         assertTrue(System.currentTimeMillis() - started < 2_000)
         assertEquals(IntentApiClient.TIMEOUT, plan.clarification)
         assertEquals(5_000L, IntentApiClient.BUDGET_MS)
+    }
+
+    /** The real client's own timeout is 5 s here, so only the budget can end these calls early. */
+    private fun planWithRealClient(budgetMs: Long): Pair<ActionPlan, Long> = runBlocking {
+        val real = BackendClient(BackendConfig(server.url("/").toString(), "test-key"), consent = { true })
+        val started = System.nanoTime()
+        val plan = IntentApiClient(real, budgetMs = budgetMs).plan(said("open whatsapp"))
+        plan to (System.nanoTime() - started) / 1_000_000
+    }
+
+    @Test
+    fun realClientBlockedOnASlowServerIsCutAtTheBudget() {
+        server.enqueue(reply("intent.ok.json").newBuilder().headersDelay(4, TimeUnit.SECONDS).build())
+        val (plan, ms) = planWithRealClient(budgetMs = 500)
+        assertEquals(IntentApiClient.TIMEOUT, plan.clarification)
+        assertTrue("took $ms ms", ms < 2_000)
+    }
+
+    @Test
+    fun budgetCoversTheRetryAfterADroppedConnection() {
+        server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+        server.enqueue(reply("intent.ok.json").newBuilder().headersDelay(4, TimeUnit.SECONDS).build())
+        val (plan, ms) = planWithRealClient(budgetMs = 1_000)
+        assertEquals(IntentApiClient.TIMEOUT, plan.clarification)
+        assertEquals(2, server.requestCount)
+        assertTrue("took $ms ms", ms < 2_500)
     }
 
     @Test

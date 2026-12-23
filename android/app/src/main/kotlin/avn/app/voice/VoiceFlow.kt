@@ -77,6 +77,8 @@ fun interface VoiceContextSink {
  * - [cancel] (the "cancel" command, a debug button) and every timeout return to Idle.
  * - [onCriticalAlert] while Listening aborts the listen (architecture.md section 5: "Critical while listening:
  *   abort listening, speak, re-prompt"); the user wakes again to retry.
+ * - Every step of a turn first checks that its [Turn] is still the current one. A cancelled turn whose operation
+ *   completes late therefore says nothing, runs nothing and cannot move or clean up the turn that replaced it.
  * - Speech goes to the engine as [SpeechCandidate]s; the flow never calls the speaker (android/CLAUDE.md rule 2).
  * - Logs carry states and counts, never transcript text.
  */
@@ -91,11 +93,16 @@ class VoiceFlow(
     private val context: VoiceContextSink = VoiceContextSink { _, _ -> },
     private val log: VoiceLog = silentVoiceLog
 ) {
+    /** One wake-to-speech turn. Compared by identity, so a late one can never pass for the current one. */
+    private class Turn {
+        var job: Job? = null
+        var speechDone: CompletableDeferred<Unit>? = null
+    }
+
     private val lock = Any()
     private val mutableState = MutableStateFlow(VoiceState.IDLE)
-    private var turn: Job? = null
+    private var turn: Turn? = null
     private var wakeCollector: Job? = null
-    private var speechDone: CompletableDeferred<Unit>? = null
 
     val state: StateFlow<VoiceState> = mutableState.asStateFlow()
 
@@ -119,55 +126,53 @@ class VoiceFlow(
 
     /** Returns true if this wake started a turn. */
     fun onWake(event: WakeEvent): Boolean {
-        synchronized(lock) {
+        val job = synchronized(lock) {
             if (mutableState.value != VoiceState.IDLE) {
                 log("voice_flow", "wake_ignored", mapOf("state" to mutableState.value))
                 return false
             }
             move(VoiceState.LISTENING)
-            // Lazy, so `turn` is set before the turn's first line runs, on any dispatcher.
-            turn = scope.launch(start = CoroutineStart.LAZY) { runTurn() }
+            val started = Turn()
+            turn = started
+            // Lazy, so the turn's first line never runs while the lock is held, on any dispatcher.
+            scope.launch(start = CoroutineStart.LAZY) { runTurn(started) }.also { started.job = it }
         }
-        turn?.start()
+        job.start()
         log("voice_flow", "wake", mapOf("confidence" to event.confidence))
         return true
     }
 
     /** Ends whatever turn is running and goes back to Idle. */
     fun cancel() {
-        val running = synchronized(lock) {
-            val job = turn
-            turn = null
-            speechDone = null
-            if (mutableState.value != VoiceState.IDLE) move(VoiceState.IDLE)
-            job
-        }
-        running?.cancel()
+        val running = synchronized(lock) { turn.also { release() } }
+        running?.job?.cancel()
     }
 
     /** A Critical alert is about to be spoken. Listening stops so the user hears it. */
     fun onCriticalAlert() {
-        if (state.value == VoiceState.LISTENING) {
-            log("voice_flow", "listen_aborted_for_critical", emptyMap())
-            cancel()
+        val listening = synchronized(lock) {
+            if (mutableState.value != VoiceState.LISTENING) return
+            turn.also { release() }
         }
+        log("voice_flow", "listen_aborted_for_critical", emptyMap())
+        listening?.job?.cancel()
     }
 
     /** The engine finished speaking this turn's answer (wired to the speaker's events in WS11-06). */
     fun speechFinished() {
-        synchronized(lock) { speechDone }?.complete(Unit)
+        synchronized(lock) { turn?.speechDone }?.complete(Unit)
     }
 
-    private suspend fun runTurn() {
+    private suspend fun runTurn(me: Turn) {
         try {
-            val transcript = SttWithFallback(stt, ::say, log).listen(config.listenTimeoutMs)
+            val transcript = SttWithFallback(stt, { say(me, it) }, log).listen(config.listenTimeoutMs)
             if (transcript == null) {
                 // The fallback sentence was already spoken; wait for it like any answer.
                 log("voice_flow", "no_transcript", mapOf("failure" to stt.lastFailure))
-                awaitSpeechThenFinish()
+                awaitSpeechThenFinish(me)
                 return
             }
-            moveIfCurrent(VoiceState.ROUTING)
+            moveTo(me, VoiceState.ROUTING)
             log(
                 "voice_flow",
                 "transcript",
@@ -177,68 +182,78 @@ class VoiceFlow(
                 )
             )
             val plan = router.route(transcript)
-            moveIfCurrent(VoiceState.ACTING)
-            speakAndFinish(act(plan))
+            moveTo(me, VoiceState.ACTING)
+            speakAndFinish(me, act(me, plan))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            ensureCurrent(me)
             log("voice_flow", "turn_failed", mapOf("error" to e.javaClass.simpleName))
-            speakAndFinish(SOMETHING_WENT_WRONG)
+            speakAndFinish(me, SOMETHING_WENT_WRONG)
         }
     }
 
     /** Runs the plan and returns what to say, if anything. */
-    private suspend fun act(plan: ActionPlan): String? {
+    private suspend fun act(me: Turn, plan: ActionPlan): String? {
         if (plan.steps.isEmpty()) return plan.clarification
         if (plan.requiresConfirmation) {
             log("voice_flow", "needs_confirmation", mapOf("steps" to plan.steps.size))
             return NEEDS_CONFIRMATION
         }
-        plan.spokenAck?.let(::say)
+        plan.spokenAck?.let { say(me, it) }
         log("voice_flow", "execute", mapOf("steps" to plan.steps.size))
         actions.execute(plan)
         return null
     }
 
-    private suspend fun speakAndFinish(text: String?) {
+    private suspend fun speakAndFinish(me: Turn, text: String?) {
         if (text == null) {
-            finishTurn()
+            finishTurn(me)
             return
         }
-        awaitSpeechThenFinish(text)
+        awaitSpeechThenFinish(me, text)
     }
 
     /** Enters Speaking, says [text] if given, and waits for [speechFinished] or the speaking timeout. */
-    private suspend fun awaitSpeechThenFinish(text: String? = null) {
+    private suspend fun awaitSpeechThenFinish(me: Turn, text: String? = null) {
         val done = CompletableDeferred<Unit>()
         synchronized(lock) {
-            if (turn?.isActive != true) return
-            speechDone = done
+            ensureCurrent(me)
+            me.speechDone = done
             move(VoiceState.SPEAKING)
         }
-        text?.let(::say)
+        text?.let { say(me, it) }
         if (withTimeoutOrNull(config.speakingTimeoutMs) { done.await() } == null) {
             log("voice_flow", "speaking_timeout", emptyMap())
         }
-        finishTurn()
+        finishTurn(me)
     }
 
-    private fun finishTurn() {
-        synchronized(lock) {
-            speechDone = null
-            turn = null
-            if (mutableState.value != VoiceState.IDLE) move(VoiceState.IDLE)
-        }
+    private fun finishTurn(me: Turn) {
+        synchronized(lock) { if (turn === me) release() }
     }
 
-    private fun say(text: String) = engine.submit(
-        SpeechCandidate(text = text, source = Source.VOICE, type = EventType.SYSTEM_NOTICE, userRequested = true)
-    )
+    private fun say(me: Turn, text: String) {
+        ensureCurrent(me)
+        engine.submit(
+            SpeechCandidate(text = text, source = Source.VOICE, type = EventType.SYSTEM_NOTICE, userRequested = true)
+        )
+    }
 
-    private fun moveIfCurrent(next: VoiceState) {
-        synchronized(lock) {
-            if (turn?.isActive == true) move(next)
-        }
+    private fun moveTo(me: Turn, next: VoiceState) = synchronized(lock) {
+        ensureCurrent(me)
+        move(next)
+    }
+
+    /** Ends the coroutine of a turn that was cancelled or replaced while its operation was still running. */
+    private fun ensureCurrent(me: Turn) {
+        if (synchronized(lock) { turn !== me }) throw CancellationException("turn is over")
+    }
+
+    /** Forgets the current turn and goes to Idle. Caller holds [lock]. */
+    private fun release() {
+        turn = null
+        if (mutableState.value != VoiceState.IDLE) move(VoiceState.IDLE)
     }
 
     /** Caller holds [lock]. */

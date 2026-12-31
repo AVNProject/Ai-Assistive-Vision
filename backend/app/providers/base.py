@@ -11,6 +11,14 @@ class ProviderError(Exception):
     """The provider failed. The service turns this into a fallback envelope."""
 
 
+class ProviderRateLimited(ProviderError):
+    """The provider refused the call because of its own rate limit (HTTP 429)."""
+
+
+class ProviderUnreachable(ProviderError):
+    """The provider could not be reached at all: no internet, DNS or connection failure."""
+
+
 class Provider(Protocol):
     async def fetch(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         """Return the endpoint's response `data`, or None when the provider gave nothing."""

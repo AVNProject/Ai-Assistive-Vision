@@ -58,6 +58,9 @@ class Settings(BaseSettings):
             "intent": 25,
         }
     )
+    # One try plus one retry share the endpoint's budget (WS15-08). The first try may use this
+    # share of it, so a slow provider still leaves time for the retry. PROPOSED starting value.
+    vlm_first_try_share: float = Field(default=0.6, gt=0, lt=1)
     # Request bodies above this are refused with 413 before parsing. 600 KB covers the
     # contract's 400,000-char base64 image plus the other fields (WS22-07).
     max_body_bytes: int = Field(default=600_000, gt=0)

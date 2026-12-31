@@ -11,6 +11,8 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentManager
 import avn.app.core.logging.JsonLinesLogger
+import avn.app.core.state.AppEvent
+import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.AlertLogger
 import avn.app.data.AvnDatabase
@@ -74,6 +76,8 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AndroidSttEngine
+import avn.app.voice.AndroidTtsEngine
 import avn.app.voice.AudioCapture
 import avn.app.voice.AudioRecordSource
 import avn.app.voice.EmergencyKeywordDetector
@@ -84,11 +88,17 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
+import avn.app.voice.ListenWhenQuiet
 import avn.app.voice.NavigationActionRouter
 import avn.app.voice.OnnxWakeModels
+import avn.app.voice.PlatformRecognizerBackend
+import avn.app.voice.PlatformTtsBackend
 import avn.app.voice.RealWakeWord
 import avn.app.voice.SttEngine
 import avn.app.voice.ToneEarcon
+import avn.app.voice.VibrationNoTtsFallback
+import avn.app.voice.VoiceFlow
+import avn.app.voice.VoiceFlowConfig
 import avn.app.voice.WakeWord
 import avn.app.voice.WakeWordConfig
 import avn.app.voice.asVoiceLog
@@ -122,13 +132,7 @@ abstract class ModulesModule {
     abstract fun alertLogger(real: RoomAlertLogger): AlertLogger
 
     @Binds
-    abstract fun speechOutput(fake: FakeSpeaker): SpeechOutput
-
-    @Binds
     abstract fun emergencyKeywordDetector(fake: FakeEmergencyKeywordDetector): EmergencyKeywordDetector
-
-    @Binds
-    abstract fun sttEngine(fake: FakeSttEngine): SttEngine
 
     @Binds
     abstract fun intentRouter(fake: FakeIntentRouter): IntentRouter
@@ -187,6 +191,67 @@ abstract class ModulesModule {
                 manual = fake.wakes,
                 log = voiceLog
             )
+        }
+
+        /**
+         * WS11-06. The voice turn on the bound seams. It sees no difference between a fake and a real one: adding
+         * "wakeword" to REAL_SEAMS is the whole swap. Started and stopped by `AssistantService`.
+         */
+        @Provides
+        @Singleton
+        fun voiceFlow(
+            wakeWord: WakeWord,
+            stt: SttEngine,
+            router: IntentRouter,
+            actions: ActionRouter,
+            engine: AppPriorityEngine,
+            store: AppStateStore,
+            scope: CoroutineScope,
+            log: JsonLinesLogger
+        ): VoiceFlow = VoiceFlow(
+            wakeWord,
+            ListenWhenQuiet(stt, engine.speakingNow),
+            router,
+            actions,
+            engine,
+            scope,
+            VoiceFlowConfig.load(),
+            // Only the app state for now: the engine's own context flags are WS16-08 (AVN-57).
+            context = { listening, _ -> store.dispatch(AppEvent.Listening(listening)) },
+            log = log.asVoiceLog(),
+            speakingNow = engine.speakingNow
+        )
+
+        /**
+         * WS13-07. The one speaker, called by the engine only. "tts" in REAL_SEAMS = Android TextToSpeech
+         * ([AndroidTtsEngine] on [PlatformTtsBackend], vibration if no voice is installed); otherwise [FakeSpeaker].
+         */
+        @Provides
+        @Singleton
+        fun speechOutput(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSpeaker
+        ): SpeechOutput = if ("tts" in seams) {
+            val voiceLog = log.asVoiceLog()
+            AndroidTtsEngine(PlatformTtsBackend(context, voiceLog), VibrationNoTtsFallback(context, voiceLog), voiceLog)
+        } else {
+            fake
+        }
+
+        /** WS12-04. "stt" in REAL_SEAMS = Android SpeechRecognizer, English, on-device preferred. */
+        @Provides
+        @Singleton
+        fun sttEngine(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSttEngine
+        ): SttEngine = if ("stt" in seams) {
+            AndroidSttEngine(PlatformRecognizerBackend(context, log.asVoiceLog()), log = log.asVoiceLog())
+        } else {
+            fake
         }
 
         @Provides

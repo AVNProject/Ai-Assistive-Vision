@@ -4,6 +4,7 @@ import avn.app.core.logging.JsonLinesLogger
 import avn.contracts.Level
 import avn.contracts.SpeechRequest
 import avn.engine.SpeechOutput
+import avn.engine.UtteranceEvent
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,13 @@ class FakeSpeaker(
     private var current: SpeechRequest? = null
     private var overlapCount = 0
     private val shown = MutableStateFlow<List<SpeechRequest>>(emptyList())
+    private var listener: ((UtteranceEvent) -> Unit)? = null
+    private val pendingEvents = mutableListOf<UtteranceEvent>()
+
+    /** Same progress events as the real speaker (WS13-04): Started, then Finished or Interrupted. */
+    override fun setUtteranceListener(listener: ((UtteranceEvent) -> Unit)?) {
+        synchronized(lock) { this.listener = listener }
+    }
 
     /** The last few requests, for the Debug screen. */
     val spoken: StateFlow<List<SpeechRequest>> = shown.asStateFlow()
@@ -77,11 +85,20 @@ class FakeSpeaker(
                     interrupt(playing, InterruptReason.PREEMPTED)
                 } else {
                     overlapCount++
+                    // A bug in the caller, caught by assertNoOverlap; still end the old one so nothing waits on it.
+                    pendingEvents += UtteranceEvent.Interrupted(playing.utteranceId)
                 }
             }
-            current = if (autoFinish) null else request
+            pendingEvents += UtteranceEvent.Started(request.utteranceId)
+            if (autoFinish) {
+                pendingEvents += UtteranceEvent.Finished(request.utteranceId)
+                current = null
+            } else {
+                current = request
+            }
         }
         shown.update { (it + request).takeLast(SHOWN_ON_DEBUG_SCREEN) }
+        drainEvents()
     }
 
     /** `stop(null)` is a flush: whatever is speaking is cut. */
@@ -95,10 +112,15 @@ class FakeSpeaker(
                 current = null
             }
         }
+        drainEvents()
     }
 
     fun finishCurrent() {
-        synchronized(lock) { current = null }
+        synchronized(lock) {
+            current?.let { pendingEvents += UtteranceEvent.Finished(it.utteranceId) }
+            current = null
+        }
+        drainEvents()
     }
 
     fun reset() {
@@ -108,6 +130,7 @@ class FakeSpeaker(
             interruptRecords.clear()
             current = null
             overlapCount = 0
+            pendingEvents.clear()
         }
         shown.value = emptyList()
     }
@@ -159,6 +182,16 @@ class FakeSpeaker(
 
     private fun interrupt(request: SpeechRequest, reason: InterruptReason) {
         interruptRecords.add(InterruptRecord(request.utteranceId, reason, clock()))
+        pendingEvents += UtteranceEvent.Interrupted(request.utteranceId)
+    }
+
+    private fun drainEvents() {
+        val (target, events) = synchronized(lock) {
+            val copy = pendingEvents.toList()
+            pendingEvents.clear()
+            listener to copy
+        }
+        if (target != null) events.forEach(target)
     }
 
     private fun describe(): String =

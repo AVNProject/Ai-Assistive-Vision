@@ -22,6 +22,13 @@ import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppEvent
 import avn.app.core.state.AppStateStore
 import avn.app.core.state.Health
+import avn.app.navigation.VibratorHapticCues
+import avn.app.voice.HeadsetSpeechPolicy
+import avn.app.voice.RealWakeWord
+import avn.app.voice.VoiceFlow
+import avn.app.voice.WakeStatus
+import avn.app.voice.asVoiceLog
+import avn.engine.EngineInput
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -52,6 +59,12 @@ class AssistantService : LifecycleService() {
 
     @Inject lateinit var log: JsonLinesLogger
 
+    @Inject lateinit var engine: EngineInput
+
+    @Inject lateinit var vibrator: VibratorHapticCues
+
+    @Inject lateinit var voiceFlow: VoiceFlow
+
     private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate() {
@@ -67,6 +80,17 @@ class AssistantService : LifecycleService() {
         guarded("detection_pipeline") { registry.detectionPipeline.start(lifecycleScope) }
         lifecycleScope.launch {
             store.state.map { it.listening }.distinctUntilChanged().collect(::holdWakeLock)
+        }
+        // WS13-06: headset loss vibrates and is told once; the platform moves speech to the phone speaker.
+        val headsetSpeech = HeadsetSpeechPolicy(engine, vibrator::pulse, log = log.asVoiceLog())
+        lifecycleScope.launch {
+            store.state.map { it.headsetConnected }.distinctUntilChanged().collect(headsetSpeech::onHeadsetChanged)
+        }
+        // WS11-06: a wake word that cannot hear shows up as a module health, not as silence.
+        (registry.wakeWord as? RealWakeWord)?.let { wake ->
+            lifecycleScope.launch {
+                wake.status.collect { store.dispatch(AppEvent.ModuleHealth("wakeword", it.toHealth())) }
+            }
         }
         log.log("service", "created", fields = mapOf("modules" to registry.modules.size))
     }
@@ -85,6 +109,8 @@ class AssistantService : LifecycleService() {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), types)
             store.dispatch(AppEvent.ModuleHealth("service", Health.OK))
             log.log("service", "foreground", fields = mapOf("types" to types, "restart" to (intent == null)))
+            // Only now: Android gives the microphone to a service that is already in the foreground.
+            guarded("voice_flow") { voiceFlow.start() }
         } catch (e: Exception) {
             // Seen when the system restarts the service from the background: camera and microphone
             // types need the app to be visible. The user reopens the app to restore them.
@@ -96,12 +122,20 @@ class AssistantService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        guarded("voice_flow") { voiceFlow.stop() }
         connectivity.stop()
         battery.stop()
         headset.stop()
         holdWakeLock(false)
         log.log("service", "destroyed")
         super.onDestroy()
+    }
+
+    private fun WakeStatus.toHealth() = when (this) {
+        WakeStatus.STOPPED, WakeStatus.LISTENING, WakeStatus.PAUSED -> Health.OK
+        // Retried by itself, for example when another app holds the microphone.
+        WakeStatus.MIC_UNAVAILABLE -> Health.DEGRADED
+        WakeStatus.MODELS_MISSING, WakeStatus.FAILED -> Health.DOWN
     }
 
     private fun foregroundTypes(): Int {

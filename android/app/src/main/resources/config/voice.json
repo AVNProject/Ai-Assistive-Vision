@@ -1,0 +1,6 @@
+{
+  "status": "PROPOSED",
+  "source": "WS14-04 (AVN-222). Starting values; tune with the WS14-10 demo-command run.",
+  "listenTimeoutMs": 8000,
+  "speakingTimeoutMs": 30000
+}

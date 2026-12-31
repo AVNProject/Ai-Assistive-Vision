@@ -20,4 +20,5 @@ async def intent(
     return await gateway.call(
         provider, "intent", body.model_dump(), ActionPlan,
         request_id_of(request), settings.budget_for("intent"),
+        settings.speech_words_for("intent"),
     )

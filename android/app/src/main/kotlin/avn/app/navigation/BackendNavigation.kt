@@ -4,6 +4,7 @@ import avn.app.core.logging.JsonLinesLogger
 import avn.app.data.api.ApiClient
 import avn.app.data.api.ApiResult
 import avn.app.data.api.Endpoint
+import avn.app.data.api.FallbackMessages
 import avn.contracts.NavState
 import avn.contracts.RouteResponse
 import javax.inject.Inject
@@ -45,7 +46,9 @@ class BackendNavigation @Inject constructor(
     private var rerouted = false
     private var trackingJob: Job? = null
 
-    override suspend fun start(destination: String): Boolean {
+    override suspend fun start(destination: String): Boolean = startWithReason(destination) == NavStart.Started
+
+    override suspend fun startWithReason(destination: String, onRoute: (RouteResponse) -> Unit): NavStart {
         // Always start from a clean slate: otherwise a failed start (no fix, fallback) after a
         // previous trip would leave _state.value reporting that trip's route as still active,
         // even though its tracking job was just cancelled.
@@ -53,29 +56,35 @@ class BackendNavigation @Inject constructor(
         val origin = location.startFix()
         if (origin == null) {
             log.log("navigation", "start_failed_no_fix")
-            return false
+            return NavStart.NoPosition
         }
         return when (val result = requestRoute(origin.lat, origin.lon, destination)) {
             is ApiResult.Success -> {
                 val parsed = parseRoute(result.data)
                 if (parsed == null) {
                     log.log("navigation", "route_unparseable")
-                    false
+                    NavStart.NoRoute
                 } else {
                     route = parsed
                     this.destination = destination
                     _state.value = NavState(active = true, stepIndex = 0, offRoute = false)
                     log.log("navigation", "started", fields = mapOf("steps" to parsed.steps.size))
+                    onRoute(parsed)
                     announcer.announce(parsed.steps[0])
                     trackingJob = scope.launch {
                         location.locations().collect { fix -> onFix(fix) }
                     }
-                    true
+                    NavStart.Started
                 }
             }
             is ApiResult.Fallback -> {
                 log.log("navigation", "route_fallback", fields = mapOf("message" to result.message))
-                false
+                // ROUTE is the contract's sentence for "no directions"; anything else has its own cause.
+                if (result.message == FallbackMessages.ROUTE) {
+                    NavStart.NoRoute
+                } else {
+                    NavStart.Refused(result.message)
+                }
             }
         }
     }

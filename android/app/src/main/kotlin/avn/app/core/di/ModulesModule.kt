@@ -11,6 +11,7 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentManager
 import avn.app.core.logging.JsonLinesLogger
+import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.AlertLogger
 import avn.app.data.AvnDatabase
@@ -29,6 +30,7 @@ import avn.app.navigation.FakeNavigation
 import avn.app.navigation.FusedGpsProvider
 import avn.app.navigation.HapticCues
 import avn.app.navigation.LocationSource
+import avn.app.navigation.NavIntentHandler
 import avn.app.navigation.Navigation
 import avn.app.navigation.VibratorHapticCues
 import avn.app.perf.PerfLogger
@@ -73,6 +75,7 @@ import avn.app.vision.PostprocessingDetector
 import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
+import avn.app.voice.ActionDispatcher
 import avn.app.voice.ActionRouter
 import avn.app.voice.EmergencyKeywordDetector
 import avn.app.voice.FakeActionRouter
@@ -82,9 +85,13 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
-import avn.app.voice.NavigationActionRouter
+import avn.app.voice.RuleIntentRouter
+import avn.app.voice.StepOwner
 import avn.app.voice.SttEngine
+import avn.app.voice.StubHandlers
+import avn.app.voice.VoiceLocalCommands
 import avn.app.voice.WakeWord
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -125,9 +132,6 @@ abstract class ModulesModule {
 
     @Binds
     abstract fun sttEngine(fake: FakeSttEngine): SttEngine
-
-    @Binds
-    abstract fun intentRouter(fake: FakeIntentRouter): IntentRouter
 
     @Binds
     abstract fun screenReader(fake: FakeScreenReader): ScreenReader
@@ -216,14 +220,55 @@ abstract class ModulesModule {
             if ("haptics" in seams) real else fake
 
         /**
-         * `NavigationActionRouter` only handles `PlanStep.NAVIGATE`; every other step is a no-op
-         * log line until WS-14 builds its own real router (see its doc comment). Keep this seam
-         * off by default so enabling it doesn't look like voice control as a whole went real.
+         * WS20-10. "intent" in REAL_SEAMS = the rules of WS14-01 on what the user said, so "take me to ..." reaches
+         * navigation. A sentence no rule knows is answered with "I didn't understand that" until the cloud client
+         * (AVN-225) is passed in here.
          */
         @Provides
         @Singleton
-        fun actionRouter(seams: RealSeams, fake: FakeActionRouter, real: NavigationActionRouter): ActionRouter =
-            if ("action_router" in seams) real else fake
+        fun intentRouter(
+            seams: RealSeams,
+            fake: FakeIntentRouter,
+            navigation: Navigation,
+            sos: Sos,
+            engine: EngineInput,
+            store: AppStateStore,
+            log: JsonLinesLogger
+        ): IntentRouter = if ("intent" in seams) {
+            RuleIntentRouter(
+                VoiceLocalCommands(navigation, sos, engine, log.asVoiceLog()),
+                isOnline = { !store.state.value.offline }
+            )
+        } else {
+            fake
+        }
+
+        /**
+         * WS14-06. "action_router" in REAL_SEAMS = [ActionDispatcher]: navigation runs for real
+         * ([NavIntentHandler]); every other owner is a [StubHandlers] stub that says it is not
+         * connected yet, until its module plugs in its own handler. Off by default.
+         */
+        @Provides
+        @Singleton
+        fun actionRouter(
+            seams: RealSeams,
+            fake: FakeActionRouter,
+            engine: EngineInput,
+            navigation: Navigation,
+            log: JsonLinesLogger
+        ): ActionRouter = if ("action_router" in seams) {
+            val stubs = StubHandlers()
+            val owners = StepOwner.entries.map { owner ->
+                val handler = when (owner) {
+                    StepOwner.NAVIGATE -> NavIntentHandler(navigation, engine, log.asVoiceLog())
+                    else -> stubs.handlerFor(owner)
+                }
+                owner.steps to handler
+            }
+            ActionDispatcher.of(engine, log.asVoiceLog(), *owners.toTypedArray())
+        } else {
+            fake
+        }
 
         @Provides
         @Singleton

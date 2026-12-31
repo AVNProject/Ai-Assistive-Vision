@@ -53,12 +53,15 @@ class WakeToFlowTest {
     private val ignored = AtomicInteger()
     private val flow = VoiceFlow(
         wakeWord,
-        object : SttEngine {
-            override suspend fun listen(timeoutMs: Long): Transcript? {
-                micOpenAtListen += room.isOpen
-                return CompletableDeferred<Transcript?>().also { listens += it }.await()
-            }
-        },
+        ListenWhenQuiet(
+            object : SttEngine {
+                override suspend fun listen(timeoutMs: Long): Transcript? {
+                    micOpenAtListen += room.isOpen
+                    return CompletableDeferred<Transcript?>().also { listens += it }.await()
+                }
+            },
+            engine.speakingNow
+        ),
         object : IntentRouter {
             override suspend fun route(transcript: Transcript) =
                 ActionPlan(emptyList(), false, clarification = "You said ${transcript.text}.")
@@ -200,9 +203,41 @@ class WakeToFlowTest {
         saysPhrase()
         waitFor("listen") { listens.size == 1 }
         listens[0].complete(null)
+        waitFor("second listen") { listens.size == 2 }
+        listens[1].complete(null)
         awaitState(VoiceState.IDLE)
-        speaker.assertSpoke(VoiceFlow.DIDNT_CATCH)
+        speaker.assertSpoke(SttMessages.finalMessage(SttFailure.SILENCE))
         awaitWake(WakeStatus.LISTENING)
+    }
+
+    @Test
+    fun theMicOpensForTheRepeatOnlyAfterTheQuestionWasSpoken() {
+        flow.start()
+        saysPhrase()
+        waitFor("listen") { listens.size == 1 }
+        listens[0].complete(null)
+        waitFor("question") { engine.speakingNow.value?.text == SttMessages.ASK_AGAIN_SILENCE }
+        settle()
+        assertEquals("it would hear our own question", 1, listens.size)
+        speaker.finishCurrent()
+        waitFor("second listen") { listens.size == 2 }
+        assertEquals(listOf(false, false), micOpenAtListen)
+        listens[1].complete(Transcript("hello", 0.9, "en"))
+        awaitState(VoiceState.SPEAKING)
+        speaker.assertSpoke("You said hello.")
+    }
+
+    @Test
+    fun endlessSpeechDoesNotKeepTheUserFromBeingHeard() = runBlocking {
+        speaks("One.")
+        val stt = object : SttEngine {
+            override suspend fun listen(timeoutMs: Long) = Transcript("hello", 0.9, "en")
+
+            override val lastFailure = SttFailure.BUSY
+        }
+        val quiet = ListenWhenQuiet(stt, engine.speakingNow, maxWaitMs = 50)
+        assertEquals("hello", withTimeout(2_000) { quiet.listen(1_000) }?.text)
+        assertEquals(SttFailure.BUSY, quiet.lastFailure)
     }
 
     @Test

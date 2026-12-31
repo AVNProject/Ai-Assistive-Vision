@@ -73,8 +73,8 @@ fun interface VoiceContextSink {
  *
  * Idle -(wake)-> Listening -(final transcript)-> Routing -(plan)-> Acting -(something to say)-> Speaking -> Idle.
  * - A wake while not Idle is ignored (no overlapping turns).
- * - Only a final transcript reaches the router, once. Silence, a timeout or a partial ends the turn with a short
- *   spoken prompt ([DIDNT_CATCH]).
+ * - Only a final transcript reaches the router, once (WS12-07). Listening goes through [SttWithFallback]: silence or
+ *   no-match asks once to repeat, every other failure speaks its own sentence, then the turn ends.
  * - The plan's [ActionPlan.spokenAck] is spoken first, then [ActionRouter.execute] runs. A plan with no steps
  *   speaks its clarification. A plan that needs confirmation is not run here: the confirmation flow is WS14-09.
  * - [cancel] (the "cancel" command, a debug button) and every timeout return to Idle.
@@ -185,11 +185,11 @@ class VoiceFlow(
 
     private suspend fun runTurn(me: Turn) {
         try {
-            val transcript = stt.listen(config.listenTimeoutMs)
-            ensureCurrent(me)
-            if (transcript == null || !transcript.isFinal || transcript.text.isBlank()) {
-                log("voice_flow", "no_transcript", mapOf("partial" to (transcript?.isFinal == false)))
-                speakAndFinish(me, DIDNT_CATCH)
+            val transcript = SttWithFallback(stt, { say(me, it) }, log).listen(config.listenTimeoutMs)
+            if (transcript == null) {
+                // The fallback sentence was already spoken; wait for it like any answer.
+                log("voice_flow", "no_transcript", mapOf("failure" to stt.lastFailure))
+                awaitSpeechThenFinish(me)
                 return
             }
             moveTo(me, VoiceState.ROUTING)
@@ -231,6 +231,11 @@ class VoiceFlow(
             finishTurn(me)
             return
         }
+        awaitSpeechThenFinish(me, text)
+    }
+
+    /** Enters Speaking, says [text] if given, and waits for the end of the speech or the speaking timeout. */
+    private suspend fun awaitSpeechThenFinish(me: Turn, text: String? = null) {
         val done = CompletableDeferred<Unit>()
         val speech = speakingNow
         synchronized(lock) {
@@ -238,7 +243,7 @@ class VoiceFlow(
             me.speechDone = done
             move(VoiceState.SPEAKING)
         }
-        say(me, text)
+        text?.let { say(me, it) }
         // The engine has already taken the answer: if it is quiet now, the answer was spoken or suppressed.
         val ended = withTimeoutOrNull(config.speakingTimeoutMs) {
             if (speech == null) done.await() else speech.first { it == null }
@@ -310,7 +315,6 @@ class VoiceFlow(
     }
 
     companion object {
-        const val DIDNT_CATCH = "I didn't catch that. Say the wake word and try again."
         const val SOMETHING_WENT_WRONG = "Sorry, something went wrong. Please try again."
         const val NEEDS_CONFIRMATION = "That needs your confirmation, which is not available yet."
     }

@@ -76,6 +76,7 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AndroidSttEngine
 import avn.app.voice.AndroidTtsEngine
 import avn.app.voice.AudioCapture
 import avn.app.voice.AudioRecordSource
@@ -87,8 +88,10 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
+import avn.app.voice.ListenWhenQuiet
 import avn.app.voice.NavigationActionRouter
 import avn.app.voice.OnnxWakeModels
+import avn.app.voice.PlatformRecognizerBackend
 import avn.app.voice.PlatformTtsBackend
 import avn.app.voice.RealWakeWord
 import avn.app.voice.SttEngine
@@ -130,9 +133,6 @@ abstract class ModulesModule {
 
     @Binds
     abstract fun emergencyKeywordDetector(fake: FakeEmergencyKeywordDetector): EmergencyKeywordDetector
-
-    @Binds
-    abstract fun sttEngine(fake: FakeSttEngine): SttEngine
 
     @Binds
     abstract fun intentRouter(fake: FakeIntentRouter): IntentRouter
@@ -210,7 +210,7 @@ abstract class ModulesModule {
             log: JsonLinesLogger
         ): VoiceFlow = VoiceFlow(
             wakeWord,
-            stt,
+            ListenWhenQuiet(stt, engine.speakingNow),
             router,
             actions,
             engine,
@@ -236,6 +236,20 @@ abstract class ModulesModule {
         ): SpeechOutput = if ("tts" in seams) {
             val voiceLog = log.asVoiceLog()
             AndroidTtsEngine(PlatformTtsBackend(context, voiceLog), VibrationNoTtsFallback(context, voiceLog), voiceLog)
+        } else {
+            fake
+        }
+
+        /** WS12-04. "stt" in REAL_SEAMS = Android SpeechRecognizer, English, on-device preferred. */
+        @Provides
+        @Singleton
+        fun sttEngine(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSttEngine
+        ): SttEngine = if ("stt" in seams) {
+            AndroidSttEngine(PlatformRecognizerBackend(context, log.asVoiceLog()), log = log.asVoiceLog())
         } else {
             fake
         }

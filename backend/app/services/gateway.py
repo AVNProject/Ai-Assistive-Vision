@@ -12,7 +12,12 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.config import DEFAULT_SPEECH_WORDS
 from app.core.envelope import Envelope, ErrorCode, fallback, success
-from app.providers.base import Provider, ProviderError
+from app.providers.base import (
+    Provider,
+    ProviderError,
+    ProviderRateLimited,
+    ProviderUnreachable,
+)
 from app.services import speech_format
 from app.services.bounds import cap_strings
 
@@ -31,6 +36,19 @@ FALLBACKS = {
     "sos": "I couldn't reach the server. Your SMS alert was still sent.",
 }
 
+AI_ENDPOINTS = frozenset({"describe", "ask", "screen_summarize", "intent"})
+
+# Said instead of the endpoint's sentence when the reason changes what the user should do.
+# The envelope code stays `provider_error`: the contract's code list is frozen.
+REASONS: dict[type[ProviderError], tuple[str, str]] = {
+    ProviderRateLimited: (
+        "rate_limited", "Too many people are asking right now. Please try again in a minute."
+    ),
+    ProviderUnreachable: (
+        "offline", "The AI service is offline right now. Please try again later."
+    ),
+}
+
 
 async def call(
     provider: Provider,
@@ -47,9 +65,12 @@ async def call(
     except TimeoutError:
         _log(request_id, endpoint, "timeout")
         return fallback(message, request_id, ErrorCode.timeout)
-    except ProviderError:
-        _log(request_id, endpoint, "provider_error")
-        return fallback(message, request_id, ErrorCode.provider_error)
+    except ProviderError as error:
+        outcome, reason = REASONS.get(type(error), ("provider_error", message))
+        _log(request_id, endpoint, outcome)
+        # Directions, faces and SOS keep their own sentence: "the AI service" would be wrong there.
+        spoken = reason if endpoint in AI_ENDPOINTS else message
+        return fallback(spoken, request_id, ErrorCode.provider_error)
     if not data:
         _log(request_id, endpoint, "empty")
         return fallback(message, request_id)

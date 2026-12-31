@@ -1,0 +1,12 @@
+{
+  "status": "PROPOSED",
+  "source": "WS11-05 (AVN-83). openWakeWord defaults; tune threshold and patienceFrames with WS11-07 clips and the WS11-08 street test.",
+  "threshold": 0.5,
+  "patienceFrames": 1,
+  "cooldownMs": 2000,
+  "pollMs": 40,
+  "retryMs": 5000,
+  "melspectrogramModel": "wakeword_melspectrogram.onnx",
+  "embeddingModel": "wakeword_embedding.onnx",
+  "phraseModel": "wakeword_phrase.onnx"
+}

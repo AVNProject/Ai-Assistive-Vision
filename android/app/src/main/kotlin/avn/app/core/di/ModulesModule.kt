@@ -74,6 +74,8 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AudioCapture
+import avn.app.voice.AudioRecordSource
 import avn.app.voice.EmergencyKeywordDetector
 import avn.app.voice.FakeActionRouter
 import avn.app.voice.FakeEmergencyKeywordDetector
@@ -83,8 +85,13 @@ import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
 import avn.app.voice.NavigationActionRouter
+import avn.app.voice.OnnxWakeModels
+import avn.app.voice.RealWakeWord
 import avn.app.voice.SttEngine
+import avn.app.voice.ToneEarcon
 import avn.app.voice.WakeWord
+import avn.app.voice.WakeWordConfig
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -118,9 +125,6 @@ abstract class ModulesModule {
     abstract fun speechOutput(fake: FakeSpeaker): SpeechOutput
 
     @Binds
-    abstract fun wakeWord(fake: FakeWakeWord): WakeWord
-
-    @Binds
     abstract fun emergencyKeywordDetector(fake: FakeEmergencyKeywordDetector): EmergencyKeywordDetector
 
     @Binds
@@ -148,6 +152,43 @@ abstract class ModulesModule {
     abstract fun sos(fake: FakeSos): Sos
 
     companion object {
+        /** WS11-04. The one microphone reader. Nothing is opened until someone calls `start()`. */
+        @Provides
+        @Singleton
+        fun audioCapture(
+            @ApplicationContext context: Context,
+            scope: CoroutineScope,
+            log: JsonLinesLogger
+        ): AudioCapture = AudioCapture(AudioRecordSource(context, log.asVoiceLog()), scope, log = log.asVoiceLog())
+
+        /**
+         * WS11-05. "wakeword" in REAL_SEAMS = openWakeWord on the phone's mic (TD-002). The Debug screen's button
+         * keeps working with it: the fake's wakes are passed through as manual ones.
+         */
+        @Provides
+        @Singleton
+        fun wakeWord(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            capture: AudioCapture,
+            scope: CoroutineScope,
+            log: JsonLinesLogger,
+            fake: FakeWakeWord
+        ): WakeWord {
+            if ("wakeword" !in seams) return fake
+            val voiceLog = log.asVoiceLog()
+            val config = WakeWordConfig.load()
+            return RealWakeWord(
+                capture = capture,
+                loadModels = { OnnxWakeModels(context.assets, config) },
+                earcon = ToneEarcon(voiceLog),
+                scope = scope,
+                config = config,
+                manual = fake.wakes,
+                log = voiceLog
+            )
+        }
+
         @Provides
         @Singleton
         fun frameSource(seams: RealSeams, fake: FakeFrameSource, real: CameraXFrameSource): FrameSource =

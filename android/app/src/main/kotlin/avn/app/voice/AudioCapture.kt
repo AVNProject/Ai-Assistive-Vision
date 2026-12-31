@@ -78,8 +78,13 @@ class PcmRingBuffer(val capacity: Int) {
         var dropped: Long = 0
             private set
 
+        /** Samples written that this reader has not read yet. */
+        val pending: Long get() = synchronized(lock) { (written - position).coerceAtLeast(0) }
+
         /** Everything new since the last read, up to [max] samples, oldest first. Empty if nothing is new. */
         fun read(max: Int = capacity): ShortArray = synchronized(lock) {
+            // The buffer was cleared (capture stopped) since the last read: start again with the new audio.
+            if (position > written) position = 0
             val oldest = (written - capacity).coerceAtLeast(0)
             if (position < oldest) {
                 dropped += oldest - position

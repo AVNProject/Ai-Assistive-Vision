@@ -16,7 +16,11 @@ data class LocationFix(val lat: Double, val lon: Double, val accuracyM: Float, v
 interface LocationSource {
     fun locations(): Flow<LocationFix>
 
+    /** The best location there is, however rough. SOS uses it. */
     suspend fun lastKnown(): LocationFix?
+
+    /** A fix good enough to start a route from. When null, a real source has told the user why. */
+    suspend fun startFix(): LocationFix? = lastKnown()
 }
 
 interface Navigation {
@@ -62,8 +66,8 @@ class FakeLocationSource @Inject constructor(private val log: JsonLinesLogger) :
     }
 
     /**
-     * One fix every [intervalMs], in GPX order. The default [REPLAY_INTERVAL_MS] is the same cadence
-     * [FusedLocationSource] requests real updates at.
+     * One fix every [intervalMs], in GPX order. The default [REPLAY_INTERVAL_MS] is the
+     * fixture's own cadence; [FusedGpsProvider] asks the phone for about one fix a second.
      */
     override fun locations(): Flow<LocationFix> = flow {
         if (fixes.isEmpty()) {

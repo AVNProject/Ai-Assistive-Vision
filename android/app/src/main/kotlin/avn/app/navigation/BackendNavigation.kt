@@ -50,7 +50,7 @@ class BackendNavigation @Inject constructor(
         // previous trip would leave _state.value reporting that trip's route as still active,
         // even though its tracking job was just cancelled.
         resetState()
-        val origin = location.lastKnown()
+        val origin = location.startFix()
         if (origin == null) {
             log.log("navigation", "start_failed_no_fix")
             return false

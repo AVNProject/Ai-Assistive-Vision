@@ -9,3 +9,5 @@ Rules: short answers (describe = 1–2 sentences), left/right relative wording, 
 `backend/app/services/prompts.py` loads and fills them. Every slot must be given, text from the user or
 the screen is put inside a tag as data, and a rendered prompt is never logged. `examples/` holds hand-written
 target answers for review; they are not model output.
+
+Before a PR that changes a prompt, run `python nlp/prompt_tests/run_regression.py` (see `nlp/prompt_tests/README.md`).

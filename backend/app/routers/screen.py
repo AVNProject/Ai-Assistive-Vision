@@ -25,4 +25,5 @@ async def screen_summarize(
     return await gateway.call(
         provider, "screen_summarize", body.model_dump(), ScreenSummarizeResponse,
         request_id_of(request), settings.budget_for("screen_summarize"),
+        settings.speech_words_for("screen_summarize"),
     )

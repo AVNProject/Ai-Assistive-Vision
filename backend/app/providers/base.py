@@ -19,6 +19,10 @@ class ProviderUnreachable(ProviderError):
     """The provider could not be reached at all: no internet, DNS or connection failure."""
 
 
+class DailyBudgetSpent(ProviderError):
+    """Our own cap on paid calls per day was reached, so the provider was not asked (WS15-09)."""
+
+
 class Provider(Protocol):
     async def fetch(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         """Return the endpoint's response `data`, or None when the provider gave nothing."""

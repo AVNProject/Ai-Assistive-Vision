@@ -6,7 +6,7 @@
   what is left, so a call never takes longer than the caller asked for.
 - A timeout, an error, an unreachable provider or an empty answer is retried once: on the second
   adapter when there is one, else on the same one. A rate-limited provider is not asked again at
-  once, so with no second adapter there is no retry.
+  once, so with no second adapter there is no retry. A spent daily budget is never retried.
 - After that it raises, and `gateway.call` speaks the fallback sentence. It never returns an
   empty answer.
 
@@ -20,7 +20,12 @@ import logging
 import time
 from collections.abc import Callable, Sequence
 
-from app.providers.base import ProviderError, ProviderRateLimited, ProviderUnreachable
+from app.providers.base import (
+    DailyBudgetSpent,
+    ProviderError,
+    ProviderRateLimited,
+    ProviderUnreachable,
+)
 from app.providers.vlm import DEFAULT_MAX_TOKENS, DEFAULT_TIMEOUT_S, VlmProvider
 
 logger = logging.getLogger("avn")
@@ -65,6 +70,8 @@ class ResilientVlmProvider(VlmProvider):
 
         try:
             return await attempt(self.primary, 1, timeout * self.first_try_share)
+        except DailyBudgetSpent:
+            raise
         except ProviderRateLimited:
             if self.secondary is None:
                 raise
@@ -111,6 +118,8 @@ def _outcome(error: ProviderError) -> str:
         return "rate_limited"
     if isinstance(error, ProviderUnreachable):
         return "offline"
+    if isinstance(error, DailyBudgetSpent):
+        return "daily_budget"
     if isinstance(error, EmptyAnswer):
         return "empty"
     return "error"

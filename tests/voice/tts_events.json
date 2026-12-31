@@ -1,0 +1,6 @@
+{
+  "about": "Events for the TTS device checklist: paste one into the Debug screen's Event JSON box and press Inject event. TtsFailureModesTest checks the level of each.",
+  "warning_1": {"id": "evt_tts_1", "source": "camera", "type": "obstacle_ahead", "label": "chair", "side": "center", "distance_band": "near", "confidence": 0.9, "risk": 0, "timestamp": 1760000001000},
+  "warning_2": {"id": "evt_tts_2", "source": "camera", "type": "obstacle_ahead", "label": "bench", "side": "left", "distance_band": "near", "confidence": 0.9, "risk": 0, "timestamp": 1760000002000},
+  "critical": {"id": "evt_tts_3", "source": "camera", "type": "vehicle_approaching", "label": "vehicle", "side": "right", "distance_band": "near", "confidence": 0.95, "risk": 0, "timestamp": 1760000003000}
+}

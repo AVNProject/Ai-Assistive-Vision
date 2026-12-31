@@ -9,6 +9,7 @@
 - `fixtures/images/` — OCR and VLM golden set (no faces of non-consenting people)
 - `mock_screens/` — mock messaging screens for the AccessibilityService
 - `e2e/` — end-to-end demo checks
+- `voice/` — checklists for speech on a real phone, and the events they use
 - `field_logs/` — field-test alert logs (ignored by Git; anonymised exports go to Notion evidence)
 
 Shared contract fixtures live in `contracts/fixtures/`.

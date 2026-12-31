@@ -6,12 +6,14 @@ import avn.app.data.api.ApiClient
 import avn.app.data.api.ApiResult
 import avn.app.data.api.Endpoint
 import avn.app.data.api.FallbackMessages
+import avn.app.sos.Sos
+import avn.app.sos.SosTrigger
 import avn.app.voice.ActionDispatcher
-import avn.app.voice.FakeLocalCommandHandler
 import avn.app.voice.FakeSpeaker
 import avn.app.voice.RuleIntentRouter
 import avn.app.voice.StepOwner
 import avn.app.voice.StepResult
+import avn.app.voice.VoiceLocalCommands
 import avn.app.voice.silentVoiceLog
 import avn.contracts.ActionPlan
 import avn.contracts.ErrorCode
@@ -91,7 +93,16 @@ class NavIntentHandlerTest {
         StepOwner.NAVIGATE.steps to
             NavIntentHandler(navigation, engine) { _, event, fields -> logged += "$event $fields" }
     )
-    private val router = RuleIntentRouter(FakeLocalCommandHandler())
+    private var sosCancels = 0
+    private val sos = object : Sos {
+        override fun trigger(source: SosTrigger) = throw AssertionError("navigation must never start SOS")
+
+        override fun cancel() {
+            sosCancels++
+        }
+    }
+    private val router =
+        RuleIntentRouter(VoiceLocalCommands(navigation, sos, engine) { _, _, fields -> logged += "$fields" })
 
     @After
     fun tearDown() = scope.cancel()
@@ -157,6 +168,25 @@ class NavIntentHandlerTest {
     fun aRouteWithoutANameGoesStraightToTheFirstStep() {
         answer = ApiResult.Success(JsonObject(route + ("destination_name" to JsonNull)), "req")
         assertEquals(listOf("Head north on the street"), type("take me to the station"))
+    }
+
+    @Test
+    fun stopNavigationEndsTheRouteAndSaysSo() {
+        type("take me to the station")
+        assertEquals("Directions stopped.", type("stop navigation").last())
+        assertFalse(navigation.state.value.active)
+        assertEquals("There are no directions to stop.", type("stop navigation").last())
+    }
+
+    @Test
+    fun cancelReachesTheSosCountdownAndNoLocalCommandIsSilent() {
+        assertEquals("Okay.", type("cancel").last())
+        assertEquals(1, sosCancels)
+        assertEquals("Okay.", type("stop").last())
+        assertEquals("stop talking is not a cancel", 1, sosCancels)
+        assertEquals("I can't do that yet.", type("who is this").last())
+        type("enroll Mona")
+        assertFalse(logged.toString().contains("mona", ignoreCase = true))
     }
 
     @Test

@@ -11,6 +11,7 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentManager
 import avn.app.core.logging.JsonLinesLogger
+import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.AlertLogger
 import avn.app.data.AvnDatabase
@@ -84,9 +85,11 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
+import avn.app.voice.RuleIntentRouter
 import avn.app.voice.StepOwner
 import avn.app.voice.SttEngine
 import avn.app.voice.StubHandlers
+import avn.app.voice.VoiceLocalCommands
 import avn.app.voice.WakeWord
 import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
@@ -129,9 +132,6 @@ abstract class ModulesModule {
 
     @Binds
     abstract fun sttEngine(fake: FakeSttEngine): SttEngine
-
-    @Binds
-    abstract fun intentRouter(fake: FakeIntentRouter): IntentRouter
 
     @Binds
     abstract fun screenReader(fake: FakeScreenReader): ScreenReader
@@ -218,6 +218,30 @@ abstract class ModulesModule {
         @Singleton
         fun hapticCues(seams: RealSeams, fake: FakeHapticCues, real: VibratorHapticCues): HapticCues =
             if ("haptics" in seams) real else fake
+
+        /**
+         * WS20-10. "intent" in REAL_SEAMS = the rules of WS14-01 on what the user said, so "take me to ..." reaches
+         * navigation. A sentence no rule knows is answered with "I didn't understand that" until the cloud client
+         * (AVN-225) is passed in here.
+         */
+        @Provides
+        @Singleton
+        fun intentRouter(
+            seams: RealSeams,
+            fake: FakeIntentRouter,
+            navigation: Navigation,
+            sos: Sos,
+            engine: EngineInput,
+            store: AppStateStore,
+            log: JsonLinesLogger
+        ): IntentRouter = if ("intent" in seams) {
+            RuleIntentRouter(
+                VoiceLocalCommands(navigation, sos, engine, log.asVoiceLog()),
+                isOnline = { !store.state.value.offline }
+            )
+        } else {
+            fake
+        }
 
         /**
          * WS14-06. "action_router" in REAL_SEAMS = [ActionDispatcher]: navigation runs for real

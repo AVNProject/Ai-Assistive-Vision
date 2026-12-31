@@ -16,6 +16,14 @@ interface WakeWord {
     fun start()
 
     fun stop()
+
+    /**
+     * Ignore audio until [resume], for example while the phone itself speaks. [releaseMic] also closes the microphone,
+     * which speech recognition needs for itself. An engine that has no microphone may ignore both.
+     */
+    fun pause(releaseMic: Boolean = false) {}
+
+    fun resume() {}
 }
 
 /** Feeds the SOS fast path directly: no STT, no LLM, no network. */

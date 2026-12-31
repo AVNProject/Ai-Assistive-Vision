@@ -79,6 +79,20 @@ class PcmRingBufferTest {
         ring.clear()
         assertEquals(0, ring.latest(4).size)
     }
+
+    @Test
+    fun aReaderHeldAcrossAClearStartsAgainInsteadOfCrashing() {
+        val ring = PcmRingBuffer(8)
+        val reader = ring.newReader()
+        ring.write(ramp(1, 6))
+        reader.read()
+        ring.clear()
+        assertEquals(0, reader.read().size)
+        assertEquals(0L, reader.pending)
+        ring.write(ramp(1, 3))
+        assertEquals(3L, reader.pending)
+        assertArrayEquals(ramp(1, 3), reader.read())
+    }
 }
 
 /** Hands out a ramp of samples, then blocks briefly like a real mic. */

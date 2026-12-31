@@ -5,6 +5,7 @@ import avn.app.data.AlertLogger
 import avn.app.data.FakeAlertLogger
 import avn.contracts.Event
 import avn.contracts.SpeechCandidate
+import avn.contracts.SpeechRequest
 import avn.engine.Clock
 import avn.engine.DecisionRecord
 import avn.engine.EngineInput
@@ -85,6 +86,14 @@ class AppPriorityEngine internal constructor(
         }
     }
 
+    private val mutableSpeakingNow = MutableStateFlow<SpeechRequest?>(null)
+
+    /**
+     * What is being spoken, or null when it is quiet (WS11-06: the wake word pauses on it, the voice flow waits for it).
+     * It goes straight from one utterance to the next when more is queued, so null means the engine has nothing to say.
+     */
+    val speakingNow: StateFlow<SpeechRequest?> = mutableSpeakingNow.asStateFlow()
+
     /** Engine decisions, oldest first, bounded by `decisionLogSize` in `config/engine.json`. */
     val decisions: StateFlow<List<DecisionRecord>> = mutableDecisions.asStateFlow()
 
@@ -152,6 +161,7 @@ class AppPriorityEngine internal constructor(
             guarded { engine.onUtteranceFinished(current.utteranceId) }
         }
         heldEnds.clear()
+        mutableSpeakingNow.value = engine.speakingNow
         val all = engine.decisions
         mutableDecisions.value = all
         // Records newer than the last one handed to the store. If that one already fell off the

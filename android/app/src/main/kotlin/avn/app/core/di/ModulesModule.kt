@@ -11,6 +11,8 @@ import avn.app.core.AppPriorityEngine
 import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentManager
 import avn.app.core.logging.JsonLinesLogger
+import avn.app.core.state.AppEvent
+import avn.app.core.state.AppStateStore
 import avn.app.data.AlertLogDao
 import avn.app.data.AlertLogger
 import avn.app.data.AvnDatabase
@@ -92,6 +94,8 @@ import avn.app.voice.RealWakeWord
 import avn.app.voice.SttEngine
 import avn.app.voice.ToneEarcon
 import avn.app.voice.VibrationNoTtsFallback
+import avn.app.voice.VoiceFlow
+import avn.app.voice.VoiceFlowConfig
 import avn.app.voice.WakeWord
 import avn.app.voice.WakeWordConfig
 import avn.app.voice.asVoiceLog
@@ -188,6 +192,35 @@ abstract class ModulesModule {
                 log = voiceLog
             )
         }
+
+        /**
+         * WS11-06. The voice turn on the bound seams. It sees no difference between a fake and a real one: adding
+         * "wakeword" to REAL_SEAMS is the whole swap. Started and stopped by `AssistantService`.
+         */
+        @Provides
+        @Singleton
+        fun voiceFlow(
+            wakeWord: WakeWord,
+            stt: SttEngine,
+            router: IntentRouter,
+            actions: ActionRouter,
+            engine: AppPriorityEngine,
+            store: AppStateStore,
+            scope: CoroutineScope,
+            log: JsonLinesLogger
+        ): VoiceFlow = VoiceFlow(
+            wakeWord,
+            stt,
+            router,
+            actions,
+            engine,
+            scope,
+            VoiceFlowConfig.load(),
+            // Only the app state for now: the engine's own context flags are WS16-08 (AVN-57).
+            context = { listening, _ -> store.dispatch(AppEvent.Listening(listening)) },
+            log = log.asVoiceLog(),
+            speakingNow = engine.speakingNow
+        )
 
         /**
          * WS13-07. The one speaker, called by the engine only. "tts" in REAL_SEAMS = Android TextToSpeech

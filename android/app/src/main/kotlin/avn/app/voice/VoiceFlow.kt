@@ -2,8 +2,10 @@ package avn.app.voice
 
 import avn.contracts.ActionPlan
 import avn.contracts.EventType
+import avn.contracts.Level
 import avn.contracts.Source
 import avn.contracts.SpeechCandidate
+import avn.contracts.SpeechRequest
 import avn.engine.EngineInput
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -13,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -80,6 +83,9 @@ fun interface VoiceContextSink {
  * - Every step of a turn first checks that its [Turn] is still the current one. A cancelled turn whose operation
  *   completes late therefore says nothing, runs nothing and cannot move or clean up the turn that replaced it.
  * - Speech goes to the engine as [SpeechCandidate]s; the flow never calls the speaker (android/CLAUDE.md rule 2).
+ * - WS11-06: with [speakingNow] the flow also keeps the phone from hearing itself. A wake while anything is spoken is
+ *   ignored; the wake word is paused during a turn and during all speech, and lets go of the microphone before
+ *   [SttEngine.listen]; the turn ends when the engine has nothing left to say; a Critical aborts the listen.
  * - Logs carry states and counts, never transcript text.
  */
 class VoiceFlow(
@@ -91,7 +97,9 @@ class VoiceFlow(
     private val scope: CoroutineScope,
     private val config: VoiceFlowConfig = VoiceFlowConfig.DEFAULT,
     private val context: VoiceContextSink = VoiceContextSink { _, _ -> },
-    private val log: VoiceLog = silentVoiceLog
+    private val log: VoiceLog = silentVoiceLog,
+    /** What the engine is speaking (`AppPriorityEngine.speakingNow`). Null: the owner calls [speechFinished] itself. */
+    private val speakingNow: StateFlow<SpeechRequest?>? = null
 ) {
     /** One wake-to-speech turn. Compared by identity, so a late one can never pass for the current one. */
     private class Turn {
@@ -103,6 +111,11 @@ class VoiceFlow(
     private val mutableState = MutableStateFlow(VoiceState.IDLE)
     private var turn: Turn? = null
     private var wakeCollector: Job? = null
+    private var speechCollector: Job? = null
+
+    private enum class WakeMode { ON, PAUSED, MIC_RELEASED }
+
+    private var wakeMode = WakeMode.ON
 
     val state: StateFlow<VoiceState> = mutableState.asStateFlow()
 
@@ -111,6 +124,7 @@ class VoiceFlow(
             if (wakeCollector != null) return
             wakeWord.start()
             wakeCollector = scope.launch { wakeWord.wakes.collect { onWake(it) } }
+            speechCollector = speakingNow?.let { speech -> scope.launch { speech.collect(::onSpeech) } }
         }
         log("voice_flow", "started", emptyMap())
     }
@@ -119,6 +133,8 @@ class VoiceFlow(
         synchronized(lock) {
             wakeCollector?.cancel()
             wakeCollector = null
+            speechCollector?.cancel()
+            speechCollector = null
         }
         wakeWord.stop()
         cancel()
@@ -129,6 +145,10 @@ class VoiceFlow(
         val job = synchronized(lock) {
             if (mutableState.value != VoiceState.IDLE) {
                 log("voice_flow", "wake_ignored", mapOf("state" to mutableState.value))
+                return false
+            }
+            if (speakingNow?.value != null) {
+                log("voice_flow", "wake_ignored", mapOf("state" to "speech"))
                 return false
             }
             move(VoiceState.LISTENING)
@@ -158,7 +178,7 @@ class VoiceFlow(
         listening?.job?.cancel()
     }
 
-    /** The engine finished speaking this turn's answer (wired to the speaker's events in WS11-06). */
+    /** The engine finished speaking this turn's answer. Only for an owner that gives no [speakingNow]. */
     fun speechFinished() {
         synchronized(lock) { turn?.speechDone }?.complete(Unit)
     }
@@ -212,13 +232,19 @@ class VoiceFlow(
             return
         }
         val done = CompletableDeferred<Unit>()
+        val speech = speakingNow
         synchronized(lock) {
             ensureCurrent(me)
             me.speechDone = done
             move(VoiceState.SPEAKING)
         }
         say(me, text)
-        if (withTimeoutOrNull(config.speakingTimeoutMs) { done.await() } == null) {
+        // The engine has already taken the answer: if it is quiet now, the answer was spoken or suppressed.
+        val ended = withTimeoutOrNull(config.speakingTimeoutMs) {
+            if (speech == null) done.await() else speech.first { it == null }
+            true
+        }
+        if (ended == null) {
             log("voice_flow", "speaking_timeout", emptyMap())
         }
         finishTurn(me)
@@ -256,7 +282,31 @@ class VoiceFlow(
         val from = mutableState.value
         mutableState.value = next
         log("voice_flow", "state", mapOf("from" to from, "to" to next))
+        syncWakeWord()
         context.report(listening = next == VoiceState.LISTENING, speaking = next == VoiceState.SPEAKING)
+    }
+
+    private fun onSpeech(request: SpeechRequest?) {
+        synchronized(lock) { syncWakeWord() }
+        if (request?.level == Level.CRITICAL) onCriticalAlert()
+    }
+
+    /** Lets the wake word hear only when no turn runs and nothing is spoken. Caller holds [lock]. */
+    private fun syncWakeWord() {
+        val speech = speakingNow ?: return
+        val next = when {
+            // Speech recognition opens the microphone itself, so it has to be free before the listen starts.
+            mutableState.value == VoiceState.LISTENING -> WakeMode.MIC_RELEASED
+            mutableState.value != VoiceState.IDLE || speech.value != null -> WakeMode.PAUSED
+            else -> WakeMode.ON
+        }
+        if (next == wakeMode) return
+        wakeMode = next
+        when (next) {
+            WakeMode.ON -> wakeWord.resume()
+            WakeMode.PAUSED -> wakeWord.pause()
+            WakeMode.MIC_RELEASED -> wakeWord.pause(releaseMic = true)
+        }
     }
 
     companion object {

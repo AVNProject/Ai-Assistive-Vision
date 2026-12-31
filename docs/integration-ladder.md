@@ -56,7 +56,7 @@ selected.
 | S1 | Camera -> detector (`FrameSource`) | `FakeFrameSource`, `VideoFileFrameSource` (WS04-01) | `CameraXFrameSource` | `REAL_SEAMS=camera` | Loay, Mostafa O. | 1, 3 |
 | S2 | Detector -> tracker (`Detector`) | `FakeDetector` + `contracts/fixtures` detection sequences | ONNX detector with postprocessing | `REAL_SEAMS=detector` | Mostafa O., Marwan | 1, 3 |
 | S3 | Tracker -> engine (`Event`, `EngineInput.submit`) | Event fixtures in `contracts/fixtures/events/`, scenario timelines | `IouTracker` + `TrackEventBuilder` | `REAL_SEAMS=tracker` | Mostafa O., Marwan | 1, 3 |
-| S4 | Engine -> speaker (`SpeechOutput`) | `FakeSpeaker` | Android `TextToSpeech` wrapper (WS13-02) | DI binding | Marwan, Boda | 1, 3 |
+| S4 | Engine -> speaker (`SpeechOutput`) | `FakeSpeaker` | `AndroidTtsEngine` on `TextToSpeech` (WS13-02/04, bound in WS13-07) | `REAL_SEAMS=tts` | Marwan, Boda | 1, 3 |
 | S5 | Wake word -> voice flow (`WakeWord`) | `FakeWakeWord` (debug button) | Library chosen in TD-002 | DI binding | Boda, Boda | 4 |
 | S6 | STT -> intent router (`SttEngine`, `Transcript`) | `FakeSttEngine` (typed text) | Android `SpeechRecognizer` | DI binding | Boda, Mostafa S. | 4 |
 | S7 | App -> backend (9 endpoints, `ApiEnvelope`) | Mock backend (`MOCK_MODE=true`, `X-Mock-Scenario`) | Deployed backend | Settings: base URL, mock scenario | Mostafa S., Mahmoud | 2, 5 |

@@ -74,6 +74,7 @@ import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
 import avn.app.voice.ActionRouter
+import avn.app.voice.AndroidTtsEngine
 import avn.app.voice.AudioCapture
 import avn.app.voice.AudioRecordSource
 import avn.app.voice.EmergencyKeywordDetector
@@ -86,9 +87,11 @@ import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
 import avn.app.voice.NavigationActionRouter
 import avn.app.voice.OnnxWakeModels
+import avn.app.voice.PlatformTtsBackend
 import avn.app.voice.RealWakeWord
 import avn.app.voice.SttEngine
 import avn.app.voice.ToneEarcon
+import avn.app.voice.VibrationNoTtsFallback
 import avn.app.voice.WakeWord
 import avn.app.voice.WakeWordConfig
 import avn.app.voice.asVoiceLog
@@ -120,9 +123,6 @@ abstract class ModulesModule {
     /** Storage, not a seam: always the Room store (WS03-05). Tests use FakeAlertLogger directly. */
     @Binds
     abstract fun alertLogger(real: RoomAlertLogger): AlertLogger
-
-    @Binds
-    abstract fun speechOutput(fake: FakeSpeaker): SpeechOutput
 
     @Binds
     abstract fun emergencyKeywordDetector(fake: FakeEmergencyKeywordDetector): EmergencyKeywordDetector
@@ -187,6 +187,24 @@ abstract class ModulesModule {
                 manual = fake.wakes,
                 log = voiceLog
             )
+        }
+
+        /**
+         * WS13-07. The one speaker, called by the engine only. "tts" in REAL_SEAMS = Android TextToSpeech
+         * ([AndroidTtsEngine] on [PlatformTtsBackend], vibration if no voice is installed); otherwise [FakeSpeaker].
+         */
+        @Provides
+        @Singleton
+        fun speechOutput(
+            seams: RealSeams,
+            @ApplicationContext context: Context,
+            log: JsonLinesLogger,
+            fake: FakeSpeaker
+        ): SpeechOutput = if ("tts" in seams) {
+            val voiceLog = log.asVoiceLog()
+            AndroidTtsEngine(PlatformTtsBackend(context, voiceLog), VibrationNoTtsFallback(context, voiceLog), voiceLog)
+        } else {
+            fake
         }
 
         @Provides

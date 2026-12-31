@@ -22,6 +22,10 @@ import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppEvent
 import avn.app.core.state.AppStateStore
 import avn.app.core.state.Health
+import avn.app.navigation.VibratorHapticCues
+import avn.app.voice.HeadsetSpeechPolicy
+import avn.app.voice.asVoiceLog
+import avn.engine.EngineInput
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -52,6 +56,10 @@ class AssistantService : LifecycleService() {
 
     @Inject lateinit var log: JsonLinesLogger
 
+    @Inject lateinit var engine: EngineInput
+
+    @Inject lateinit var vibrator: VibratorHapticCues
+
     private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onCreate() {
@@ -67,6 +75,11 @@ class AssistantService : LifecycleService() {
         guarded("detection_pipeline") { registry.detectionPipeline.start(lifecycleScope) }
         lifecycleScope.launch {
             store.state.map { it.listening }.distinctUntilChanged().collect(::holdWakeLock)
+        }
+        // WS13-06: headset loss vibrates and is told once; the platform moves speech to the phone speaker.
+        val headsetSpeech = HeadsetSpeechPolicy(engine, vibrator::pulse, log = log.asVoiceLog())
+        lifecycleScope.launch {
+            store.state.map { it.headsetConnected }.distinctUntilChanged().collect(headsetSpeech::onHeadsetChanged)
         }
         log.log("service", "created", fields = mapOf("modules" to registry.modules.size))
     }

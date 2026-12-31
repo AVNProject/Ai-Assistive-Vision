@@ -13,6 +13,7 @@ from pydantic import BaseModel, ValidationError
 from app.core.config import DEFAULT_SPEECH_WORDS
 from app.core.envelope import Envelope, ErrorCode, fallback, success
 from app.providers.base import (
+    DailyBudgetSpent,
     Provider,
     ProviderError,
     ProviderRateLimited,
@@ -41,6 +42,9 @@ AI_ENDPOINTS = frozenset({"describe", "ask", "screen_summarize", "intent"})
 # Said instead of the endpoint's sentence when the reason changes what the user should do.
 # The envelope code stays `provider_error`: the contract's code list is frozen.
 REASONS: dict[type[ProviderError], tuple[str, str]] = {
+    DailyBudgetSpent: (
+        "daily_budget", "I've used up today's AI answers. Please try again tomorrow."
+    ),
     ProviderRateLimited: (
         "rate_limited", "Too many people are asking right now. Please try again in a minute."
     ),

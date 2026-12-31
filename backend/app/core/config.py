@@ -61,6 +61,20 @@ class Settings(BaseSettings):
     # One try plus one retry share the endpoint's budget (WS15-08). The first try may use this
     # share of it, so a slow provider still leaves time for the retry. PROPOSED starting value.
     vlm_first_try_share: float = Field(default=0.6, gt=0, lt=1)
+    # Cost controls (WS15-09), PROPOSED starting values. Images are shrunk to this longest side
+    # before a paid call, answers are capped per template, and paid calls (retries included) stop
+    # for the day at the limit. 0 = no paid calls at all. Set a hard spending limit in the
+    # provider's dashboard as well: this counter restarts with the server.
+    vlm_image_max_side: int = Field(default=768, ge=512, le=768)
+    vlm_max_tokens: dict[str, PositiveInt] = Field(
+        default_factory=lambda: {
+            "describe": 120,
+            "ask": 160,
+            "screen_summarize": 240,
+            "intent": 200,
+        }
+    )
+    vlm_daily_requests: int = Field(default=500, ge=0)
     # Request bodies above this are refused with 413 before parsing. 600 KB covers the
     # contract's 400,000-char base64 image plus the other fields (WS22-07).
     max_body_bytes: int = Field(default=600_000, gt=0)

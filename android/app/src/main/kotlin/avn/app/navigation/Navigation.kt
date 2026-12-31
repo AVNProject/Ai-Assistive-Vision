@@ -2,6 +2,7 @@ package avn.app.navigation
 
 import avn.app.core.logging.JsonLinesLogger
 import avn.contracts.NavState
+import avn.contracts.RouteResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.delay
@@ -23,11 +24,35 @@ interface LocationSource {
     suspend fun startFix(): LocationFix? = lastKnown()
 }
 
+/** How starting a route went, so the voice side can say what happened (WS20-10). */
+sealed interface NavStart {
+    data object Started : NavStart
+
+    /** No position to start from. The [LocationSource] has already told the user why. */
+    data object NoPosition : NavStart
+
+    /**
+     * No route came back. The contract has one answer for "no such place" and "the maps service failed", so the two
+     * cannot be told apart here.
+     */
+    data object NoRoute : NavStart
+
+    /** The call was refused for a reason that has nothing to do with the place. [message] is safe to speak. */
+    data class Refused(val message: String) : NavStart
+}
+
 interface Navigation {
     val state: StateFlow<NavState>
 
     /** False when no route could be loaded. */
     suspend fun start(destination: String): Boolean
+
+    /**
+     * [start] with the reason. [onRoute] is called once, when the route is loaded and before its first step is
+     * announced, so "where to" is heard before "turn left".
+     */
+    suspend fun startWithReason(destination: String, onRoute: (RouteResponse) -> Unit = {}): NavStart =
+        if (start(destination)) NavStart.Started else NavStart.NoRoute
 
     fun cancel()
 }

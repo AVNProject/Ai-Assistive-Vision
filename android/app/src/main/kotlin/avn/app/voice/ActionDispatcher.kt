@@ -1,6 +1,5 @@
 package avn.app.voice
 
-import avn.app.navigation.Navigation
 import avn.contracts.ActionPlan
 import avn.contracts.EventType
 import avn.contracts.PlanStep
@@ -146,17 +145,4 @@ class StubHandlers {
 
     fun all(): Array<Pair<Set<PlanStep>, StepHandler>> =
         StepOwner.entries.map { it.steps to handlerFor(it) }.toTypedArray()
-}
-
-/** WS-20's handler for `navigate`: starts the route; turn cues are spoken by navigation itself through the engine. */
-class NavigationStepHandler(private val navigation: Navigation) : StepHandler {
-    override suspend fun handle(item: PlanStepItem): StepResult {
-        val destination = item.arg?.takeIf { it.isNotBlank() } ?: return StepResult.Failed(NO_DESTINATION)
-        return if (navigation.start(destination)) StepResult.Done else StepResult.Failed(NOT_FOUND)
-    }
-
-    companion object {
-        const val NO_DESTINATION = "Where do you want to go?"
-        const val NOT_FOUND = "I couldn't find a route there."
-    }
 }

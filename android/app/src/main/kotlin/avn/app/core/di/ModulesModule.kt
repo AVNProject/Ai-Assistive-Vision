@@ -29,6 +29,7 @@ import avn.app.navigation.FakeNavigation
 import avn.app.navigation.FusedGpsProvider
 import avn.app.navigation.HapticCues
 import avn.app.navigation.LocationSource
+import avn.app.navigation.NavIntentHandler
 import avn.app.navigation.Navigation
 import avn.app.navigation.VibratorHapticCues
 import avn.app.perf.PerfLogger
@@ -83,7 +84,6 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
-import avn.app.voice.NavigationStepHandler
 import avn.app.voice.StepOwner
 import avn.app.voice.SttEngine
 import avn.app.voice.StubHandlers
@@ -221,7 +221,7 @@ abstract class ModulesModule {
 
         /**
          * WS14-06. "action_router" in REAL_SEAMS = [ActionDispatcher]: navigation runs for real
-         * ([NavigationStepHandler]); every other owner is a [StubHandlers] stub that says it is not
+         * ([NavIntentHandler]); every other owner is a [StubHandlers] stub that says it is not
          * connected yet, until its module plugs in its own handler. Off by default.
          */
         @Provides
@@ -235,8 +235,11 @@ abstract class ModulesModule {
         ): ActionRouter = if ("action_router" in seams) {
             val stubs = StubHandlers()
             val owners = StepOwner.entries.map { owner ->
-                owner.steps to
-                    if (owner == StepOwner.NAVIGATE) NavigationStepHandler(navigation) else stubs.handlerFor(owner)
+                val handler = when (owner) {
+                    StepOwner.NAVIGATE -> NavIntentHandler(navigation, engine, log.asVoiceLog())
+                    else -> stubs.handlerFor(owner)
+                }
+                owner.steps to handler
             }
             ActionDispatcher.of(engine, log.asVoiceLog(), *owners.toTypedArray())
         } else {

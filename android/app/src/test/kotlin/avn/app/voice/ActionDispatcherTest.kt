@@ -1,16 +1,12 @@
 package avn.app.voice
 
-import avn.app.navigation.Navigation
 import avn.contracts.ActionPlan
 import avn.contracts.Event
 import avn.contracts.EventType
-import avn.contracts.NavState
 import avn.contracts.PlanStep
 import avn.contracts.PlanStepItem
 import avn.contracts.SpeechCandidate
 import avn.engine.EngineInput
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -168,36 +164,5 @@ class ActionDispatcherTest {
     fun logsNeverContainArgs() {
         run(PlanStep.NAVIGATE to "Mona's house")
         assertFalse(logged.toString().contains("Mona"))
-    }
-
-    private class ScriptedNavigation(private val ok: Boolean) : Navigation {
-        val started = mutableListOf<String>()
-        override val state: StateFlow<NavState> = MutableStateFlow(NavState())
-
-        override suspend fun start(destination: String): Boolean {
-            started += destination
-            return ok
-        }
-
-        override fun cancel() = Unit
-    }
-
-    @Test
-    fun navigateStartsTheRouteOrSpeaksWhyNot() {
-        val nav = ScriptedNavigation(ok = true)
-        runBlocking {
-            assertEquals(
-                StepResult.Done,
-                NavigationStepHandler(nav).handle(PlanStepItem(PlanStep.NAVIGATE, "pharmacy"))
-            )
-        }
-        assertEquals(listOf("pharmacy"), nav.started)
-        val missing = runBlocking { NavigationStepHandler(nav).handle(PlanStepItem(PlanStep.NAVIGATE, " ")) }
-        assertEquals(StepResult.Failed(NavigationStepHandler.NO_DESTINATION), missing)
-        val notFound =
-            runBlocking {
-                NavigationStepHandler(ScriptedNavigation(ok = false)).handle(PlanStepItem(PlanStep.NAVIGATE, "x"))
-            }
-        assertEquals(StepResult.Failed(NavigationStepHandler.NOT_FOUND), notFound)
     }
 }

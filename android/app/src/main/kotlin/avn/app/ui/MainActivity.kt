@@ -10,7 +10,7 @@ import avn.app.core.connectivity.ConnectivityMonitor
 import avn.app.core.consent.ConsentManager
 import avn.app.core.permissions.PermissionManager
 import avn.app.core.state.AppStateStore
-import avn.app.data.AlertLogDao
+import avn.app.data.AlertLogger
 import avn.app.data.SettingsDao
 import avn.app.vision.Detection
 import avn.app.vision.Detector
@@ -33,7 +33,7 @@ class UiDeps @Inject constructor(
     val permissions: PermissionManager,
     val consent: ConsentManager,
     val settings: SettingsDao,
-    val alertLog: AlertLogDao,
+    val alertLog: AlertLogger,
     val engine: EngineInput,
     val priorityEngine: AppPriorityEngine,
     private val frameSource: FrameSource,

@@ -10,8 +10,10 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from app.core.config import DEFAULT_SPEECH_WORDS
 from app.core.envelope import Envelope, ErrorCode, fallback, success
 from app.providers.base import Provider, ProviderError
+from app.services import speech_format
 from app.services.bounds import cap_strings
 
 logger = logging.getLogger("avn")
@@ -37,6 +39,7 @@ async def call(
     response_model: type[BaseModel],
     request_id: str,
     timeout_s: float,
+    speech_words: int = DEFAULT_SPEECH_WORDS,
 ) -> Envelope:
     message = FALLBACKS[endpoint]
     try:
@@ -48,6 +51,11 @@ async def call(
         _log(request_id, endpoint, "provider_error")
         return fallback(message, request_id, ErrorCode.provider_error)
     if not data:
+        _log(request_id, endpoint, "empty")
+        return fallback(message, request_id)
+    # Speakable first (no markdown, whole sentences), then the contract's character caps.
+    data = speech_format.format_answer(endpoint, data, speech_words)
+    if speech_format.is_silent(endpoint, data):
         _log(request_id, endpoint, "empty")
         return fallback(message, request_id)
     try:

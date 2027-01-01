@@ -18,6 +18,7 @@ async def describe(
     return await gateway.call(
         provider, "describe", body.model_dump(), DescribeResponse,
         request_id_of(request), settings.budget_for("describe"),
+        settings.speech_words_for("describe"),
     )
 
 
@@ -28,4 +29,5 @@ async def ask(
     return await gateway.call(
         provider, "ask", body.model_dump(), AskResponse,
         request_id_of(request), settings.budget_for("ask"),
+        settings.speech_words_for("ask"),
     )

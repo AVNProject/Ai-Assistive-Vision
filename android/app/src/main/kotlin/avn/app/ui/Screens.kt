@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -40,7 +38,6 @@ import avn.app.BuildConfig
 import avn.app.core.consent.ConsentScope
 import avn.app.core.permissions.Access
 import avn.app.core.service.AssistantService
-import avn.app.data.AlertLogEntity
 import avn.app.data.SettingEntity
 import avn.app.data.SettingKeys
 import avn.app.vision.ReadTextPipeline
@@ -315,15 +312,19 @@ private fun SettingsScreen(deps: UiDeps) {
 private fun AlertLogScreen(deps: UiDeps) {
     // Every engine decision is stored (WS03-05), so the stored rows are the whole log.
     val rows by deps.alertLog.observeRecent(500).collectAsState(initial = emptyList())
-    Text("Engine decisions (newest first)", style = MaterialTheme.typography.titleMedium)
-    if (rows.isEmpty()) {
-        Text("No decisions yet. Inject an event from the Debug tab, or use Read text / See objects.")
-    }
-    LazyColumn {
-        items(rows, key = { it.id }) { row ->
-            Text(alertLine(row))
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    AlertLogContent(
+        rows = rows,
+        onExport = {
+            scope.launch {
+                val shared = shareAlertLogCsv(context, rows)
+                deps.say(
+                    if (shared) "Alert log exported. Choose where to share it." else "I could not export the alert log."
+                )
+            }
         }
-    }
+    )
 }
 
 @Composable
@@ -391,11 +392,4 @@ private fun DebugScreen(deps: UiDeps) {
         Text("Fake speaker (last ${spoken.size})", style = MaterialTheme.typography.titleMedium)
         spoken.forEach { Text("${it.level}: ${it.text}") }
     }
-}
-
-/** One Alert log line: level, what, where, then what the engine did and why. Never content text. */
-internal fun alertLine(r: AlertLogEntity): String {
-    val what = listOfNotNull(r.label.ifEmpty { r.type }, r.side, r.band)
-    val risk = r.risk?.let { " risk $it" } ?: ""
-    return "${r.level.uppercase()} ${what.joinToString(" ")}$risk: ${r.decision}${r.reason?.let { " ($it)" } ?: ""}"
 }

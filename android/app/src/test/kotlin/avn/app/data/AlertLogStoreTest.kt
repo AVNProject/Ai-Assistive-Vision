@@ -17,6 +17,7 @@ import avn.engine.Decision
 import avn.engine.DecisionRecord
 import avn.engine.EngineContext
 import avn.engine.Reason
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -202,6 +203,8 @@ class AlertLogStoreTest {
         val speaker = FakeSpeaker(log)
         val broken = object : AlertLogger {
             override suspend fun record(record: DecisionRecord) = error("disk full")
+
+            override fun observeRecent(limit: Int) = emptyFlow<List<AlertLogEntity>>()
         }
         val engine = AppPriorityEngine(speaker, log, alertLogger = broken)
 

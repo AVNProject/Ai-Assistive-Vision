@@ -131,6 +131,22 @@ class BackendClientTest {
         assertEquals(2, server.requestCount)
     }
 
+    /** One deadline (here 1.5 s) for both attempts: the retry gets only what the first one left. */
+    @Test
+    fun retrySharesTheDeadlineOfTheFirstAttempt() = runBlocking {
+        // Headers arrive after 1.2 s, then the connection drops inside the body.
+        val dropLate = reply("intent.ok.json").newBuilder().headersDelay(1_200, TimeUnit.MILLISECONDS)
+            .onResponseBody(SocketEffect.CloseSocket()).build()
+        server.enqueue(dropLate)
+        server.enqueue(reply("intent.ok.json").newBuilder().headersDelay(4, TimeUnit.SECONDS).build())
+        val started = System.nanoTime()
+        val result = client(serverTimeoutMs = 500).call(Endpoint.INTENT, body("intent.request.json"))
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertEquals(ErrorCode.TIMEOUT, (result as ApiResult.Fallback).code)
+        assertEquals(2, server.requestCount)
+        assertTrue("took $ms ms", ms < 2_200)
+    }
+
     @Test
     fun twoDroppedConnectionsGiveTheEndpointFallback() = runBlocking {
         repeat(2) { server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()) }

@@ -73,6 +73,7 @@ import avn.app.vision.PostprocessingDetector
 import avn.app.vision.TrackEventBuilder
 import avn.app.vision.Tracker
 import avn.app.vision.YoloV8OnnxDetector
+import avn.app.voice.ActionDispatcher
 import avn.app.voice.ActionRouter
 import avn.app.voice.EmergencyKeywordDetector
 import avn.app.voice.FakeActionRouter
@@ -82,9 +83,12 @@ import avn.app.voice.FakeSpeaker
 import avn.app.voice.FakeSttEngine
 import avn.app.voice.FakeWakeWord
 import avn.app.voice.IntentRouter
-import avn.app.voice.NavigationActionRouter
+import avn.app.voice.NavigationStepHandler
+import avn.app.voice.StepOwner
 import avn.app.voice.SttEngine
+import avn.app.voice.StubHandlers
 import avn.app.voice.WakeWord
+import avn.app.voice.asVoiceLog
 import avn.engine.EngineInput
 import avn.engine.SpeechOutput
 import dagger.Binds
@@ -216,14 +220,28 @@ abstract class ModulesModule {
             if ("haptics" in seams) real else fake
 
         /**
-         * `NavigationActionRouter` only handles `PlanStep.NAVIGATE`; every other step is a no-op
-         * log line until WS-14 builds its own real router (see its doc comment). Keep this seam
-         * off by default so enabling it doesn't look like voice control as a whole went real.
+         * WS14-06. "action_router" in REAL_SEAMS = [ActionDispatcher]: navigation runs for real
+         * ([NavigationStepHandler]); every other owner is a [StubHandlers] stub that says it is not
+         * connected yet, until its module plugs in its own handler. Off by default.
          */
         @Provides
         @Singleton
-        fun actionRouter(seams: RealSeams, fake: FakeActionRouter, real: NavigationActionRouter): ActionRouter =
-            if ("action_router" in seams) real else fake
+        fun actionRouter(
+            seams: RealSeams,
+            fake: FakeActionRouter,
+            engine: EngineInput,
+            navigation: Navigation,
+            log: JsonLinesLogger
+        ): ActionRouter = if ("action_router" in seams) {
+            val stubs = StubHandlers()
+            val owners = StepOwner.entries.map { owner ->
+                owner.steps to
+                    if (owner == StepOwner.NAVIGATE) NavigationStepHandler(navigation) else stubs.handlerFor(owner)
+            }
+            ActionDispatcher.of(engine, log.asVoiceLog(), *owners.toTypedArray())
+        } else {
+            fake
+        }
 
         @Provides
         @Singleton

@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     # image gets them through a read-only volume (see docker-compose.yml).
     mock_fixtures_dir: Path = Path(__file__).resolve().parents[3] / "contracts" / "fixtures" / "api"
 
+    # Prompt templates (WS-15). Defaults to the repo's nlp/prompt_templates; the Docker image gets
+    # them through a read-only volume too.
+    prompt_templates_dir: Path = Path(__file__).resolve().parents[3] / "nlp" / "prompt_templates"
+
     def budget_for(self, endpoint: str) -> float:
         """Seconds the gateway waits for this endpoint's provider: never above the ceiling."""
         budget = self.endpoint_budgets_s.get(endpoint, self.provider_timeout_s)

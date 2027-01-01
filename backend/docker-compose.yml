@@ -8,9 +8,12 @@ services:
     env_file: ../.env
     environment:
       MOCK_FIXTURES_DIR: /srv/fixtures
+      PROMPT_TEMPLATES_DIR: /srv/prompt_templates
     volumes:
       # Canned answers for MOCK_MODE come straight from the frozen contract.
       - ../contracts/fixtures/api:/srv/fixtures:ro
+      # Versioned prompt templates (WS-15).
+      - ../nlp/prompt_templates:/srv/prompt_templates:ro
     ports:
       - "8000:8000"
     depends_on:

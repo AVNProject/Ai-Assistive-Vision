@@ -37,8 +37,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import avn.app.BuildConfig
+import avn.app.core.consent.ConsentGuard
 import avn.app.core.consent.ConsentScope
 import avn.app.core.permissions.Access
+import avn.app.core.permissions.NextAction
+import avn.app.core.permissions.PermissionCoordinator
+import avn.app.core.permissions.PermissionStep
 import avn.app.core.service.AssistantService
 import avn.app.data.AlertLogEntity
 import avn.app.data.SettingEntity
@@ -199,17 +203,30 @@ private fun ReadTextScreen(deps: UiDeps) {
 private fun OnboardingScreen(deps: UiDeps) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
-    var pending by remember { mutableStateOf<Access?>(null) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val access = pending
-        if (!granted && access != null) deps.say(access.deniedSpeech)
-        if (granted && access == Access.CAMERA) {
-            (context as? ComponentActivity)?.let(deps::bindCamera)
+    val coordinator = remember(deps) {
+        PermissionCoordinator(deps.permissions::isGranted, ConsentGuard(deps.consent), deps::say)
+    }
+    var step by rememberSaveable { mutableStateOf<PermissionStep?>(null) }
+    // The permission whose Android dialog is open now.
+    var asking by rememberSaveable { mutableStateOf<Access?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+        asking?.let { access ->
+            asking = null
+            val activity = context as? ComponentActivity
+            val canAskAgain = access.permission?.let { activity?.shouldShowRequestPermissionRationale(it) } ?: true
+            val answered = coordinator.result(access, answers, canAskAgain)
+            step = answered
+            if (access == Access.CAMERA && answered.next == NextAction.NONE) activity?.let(deps::bindCamera)
         }
         refresh++
     }
+    fun openSettings(access: Access) {
+        val opened = runCatching { context.startActivity(deps.permissions.settingsIntent(access)) }
+        if (opened.isFailure) deps.say("I could not open that settings page.")
+    }
     // Special access is granted in system settings, so re-check every time the app comes back.
     LifecycleResumeEffect(Unit) {
+        step = step?.let(coordinator::refresh)
         refresh++
         onPauseOrDispose { }
     }
@@ -225,32 +242,39 @@ private fun OnboardingScreen(deps: UiDeps) {
 
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Text("Permissions", style = MaterialTheme.typography.titleMedium)
+        step?.let { Text(it.message) }
         key(refresh) {
             Access.entries.forEach { access ->
                 val granted = deps.permissions.isGranted(access)
+                val next = step?.takeIf { it.access == access }?.next
+                if (!granted && access.permission != null) Text(coordinator.rationale(access))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${access.label}: ${if (granted) "granted" else "missing"}", Modifier.weight(1f))
                     Button(
-                        enabled = !granted,
+                        enabled = !granted && asking == null,
                         onClick = {
-                            // WS17-01: accessibility needs spoken steps (and "restricted settings" when sideloaded).
-                            val guidance = when (access) {
-                                Access.ACCESSIBILITY -> deps.permissions.accessibilityGuidance()
-                                else -> null
-                            }
-                            deps.say(guidance ?: access.label)
-                            val permission = access.permission
-                            if (permission != null) {
-                                pending = access
-                                launcher.launch(permission)
-                            } else {
-                                val opened = runCatching {
-                                    context.startActivity(deps.permissions.settingsIntent(access))
+                            when {
+                                access.permission == null -> {
+                                    // WS17-01: accessibility needs spoken steps (and "restricted settings" when
+                                    // sideloaded).
+                                    val guidance = when (access) {
+                                        Access.ACCESSIBILITY -> deps.permissions.accessibilityGuidance()
+                                        else -> null
+                                    }
+                                    deps.say(guidance ?: access.label)
+                                    openSettings(access)
                                 }
-                                if (opened.isFailure) deps.say("I could not open that settings page.")
+                                next == NextAction.CONTINUE -> step = coordinator.request(access) { permissions ->
+                                    launcher.launch(permissions)
+                                    asking = access
+                                }
+                                else -> step = coordinator.explain(access)
                             }
                         }
-                    ) { Text("Grant") }
+                    ) { Text(if (next == NextAction.CONTINUE) "Continue" else "Grant") }
+                }
+                if (!granted && next == NextAction.OPEN_SETTINGS) {
+                    Button(onClick = { openSettings(access) }) { Text("Open settings") }
                 }
             }
         }

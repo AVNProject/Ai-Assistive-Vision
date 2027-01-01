@@ -29,7 +29,8 @@ class DetectionPipeline @Inject constructor(
     private val tracker: Tracker,
     private val eventBuilder: EventBuilder,
     private val engineInput: EngineInput,
-    private val log: JsonLinesLogger
+    private val log: JsonLinesLogger,
+    private val stats: PipelineStatsHolder
 ) {
     private val busy = Mutex()
 
@@ -68,6 +69,7 @@ class DetectionPipeline @Inject constructor(
                     "events" to eventsSubmitted
                 )
             )
+            stats.record(detections.size, tracks.size, eventsSubmitted)
         } catch (error: Exception) {
             log.log("pipeline", "frame_failed", fields = mapOf("error" to error.javaClass.simpleName))
         } finally {

@@ -117,7 +117,8 @@ class DetectionPipelineTest {
             StubTracker(emptyList()),
             StubEventBuilder(null),
             RecordingEngineInput(),
-            log
+            log,
+            PipelineStatsHolder()
         )
 
         val firstFrameJob = launch { pipeline.processFrame(frame(1L)) }
@@ -144,7 +145,8 @@ class DetectionPipelineTest {
             StubTracker(listOf(sampleTrack())),
             eventBuilder,
             engineInput,
-            log
+            log,
+            PipelineStatsHolder()
         )
 
         pipeline.processFrame(frame(100L, width = 200, height = 400, rotation = 0))
@@ -165,7 +167,8 @@ class DetectionPipelineTest {
             StubTracker(listOf(sampleTrack())),
             eventBuilder,
             RecordingEngineInput(),
-            log
+            log,
+            PipelineStatsHolder()
         )
 
         pipeline.processFrame(frame(100L, width = 200, height = 400, rotation = 90))
@@ -189,7 +192,8 @@ class DetectionPipelineTest {
             StubTracker(emptyList()),
             StubEventBuilder(null),
             RecordingEngineInput(),
-            log
+            log,
+            PipelineStatsHolder()
         )
 
         pipeline.processFrame(Frame(bitmap = null, rotationDegrees = 0, timestampMs = 1L))
@@ -213,7 +217,8 @@ class DetectionPipelineTest {
             StubTracker(emptyList()),
             StubEventBuilder(null),
             RecordingEngineInput(),
-            log
+            log,
+            PipelineStatsHolder()
         )
 
         pipeline.processFrame(frame(1L))

@@ -1,0 +1,14 @@
+{
+  "_comment": "WS19-03: which apps' notifications may be read aloud. defaultAllowed is the list a fresh install starts with; the user can add or remove apps later (AllowedAppsStore). systemPackages and ignoredCategories are always dropped, even if a package is allowed.",
+  "defaultAllowed": ["com.whatsapp"],
+  "systemPackages": [
+    "android",
+    "com.android.systemui",
+    "com.android.phone",
+    "com.android.settings",
+    "com.android.providers.downloads",
+    "com.google.android.gms",
+    "avn.app"
+  ],
+  "ignoredCategories": ["sys", "service", "progress", "transport", "status", "navigation", "stopwatch"]
+}

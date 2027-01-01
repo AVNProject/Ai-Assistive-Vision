@@ -6,21 +6,18 @@ batch of images. See `docs/architecture.md`'s WS-05 section and
 `models/README.md` for the contract this plugs into (`Detector.detect(frame)`,
 the `(1, N, 6)` boxes-xyxy+score+class output shape, the manifest schema).
 
-## Still open -- read before using this for the real detector
+## Read before using this for the real detector
 
-This tooling is generic export plumbing. Two things it deliberately does
-**not** do, because they are not this script's call to make:
+This tooling is generic export plumbing. Two things to know:
 
-- **TD-001 (detector licence) is still Open** (`docs/decisions/README.md`):
-  YOLO nano is AGPL-3.0; the project must either accept that and release
-  compatibly, or switch to an Apache-licensed detector, before week 3.
-  This package never imports a concrete detector library for exactly that
-  reason -- see the "Model loader contract" below.
-- **No real, reviewed checkpoint exists yet.** `models/manifest.json` is
-  still empty (`{"version": 1, "models": []}`). This script does not add
-  entries to it -- that needs a reviewed, licensed checkpoint plus a real
-  URL and sha256, which is a separate step once TD-001 and the checkpoint
-  source are settled.
+- **TD-001 (detector licence) is resolved** (AGPL-3.0 accepted, see
+  `docs/decisions/TD-001-yolov8n-reference-model.md` and `NOTICE.md`).
+  This package still never imports a concrete detector library, so the
+  same plumbing works for any checkpoint -- see the "Model loader contract" below.
+- **The shipped detectors are not exported with this tool.** They are
+  built with `ultralytics` export plus `onnxruntime` dynamic quantization
+  and pinned in `models/manifest.json`; see the "Detector and tracker
+  pipeline" section of `computer_vision/README.md`.
 
 Everything below has only been exercised against a tiny synthetic fixture
 model (`fixtures/toy_detector.py`), not a real detector. The numeric

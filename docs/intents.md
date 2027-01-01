@@ -17,7 +17,7 @@ The router never proposes a step outside the contract's list, and no phrase prod
 
 Exact phrases only, in any case and with punctuation. Result: plan `[sos]`, no confirmation (the spoken countdown and cancel are the safety).
 
-`sos`, `s o s`, `send sos`, `call sos`, `help`, `help me`, `help now`, `help me now`, `i need help`, `i need help now`, `emergency`, `this is an emergency`, `its an emergency`, `call for help`, `send help`, `i am in danger`, `im in danger`
+`sos`, `s o s`, `send sos`, `call sos`, `help`, `help me`, `help now`, `help me now`, `i need help`, `i need help now`, `emergency`, `this is an emergency`, `its an emergency`, `call for help`, `send help`, `i am in danger`, `im in danger`, `help sos`, `sos help`, `help s o s`, `s o s help`
 
 Not emergencies: `help me find my keys`, `I need help finding the door`, `emergency exit`.
 

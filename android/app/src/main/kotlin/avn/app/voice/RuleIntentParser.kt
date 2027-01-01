@@ -57,7 +57,8 @@ internal fun normalizeText(text: String): String {
 
 internal val EMERGENCY = phraseList(
     "sos|s o s|send sos|call sos|help|help me|help now|help me now|i need help|i need help now",
-    "emergency|this is an emergency|its an emergency|call for help|send help|i am in danger|im in danger"
+    "emergency|this is an emergency|its an emergency|call for help|send help|i am in danger|im in danger",
+    "help sos|sos help|help s o s|s o s help"
 ).toSet()
 
 private fun commands(command: LocalCommand, vararg lines: String): List<Pair<String, LocalCommand>> =

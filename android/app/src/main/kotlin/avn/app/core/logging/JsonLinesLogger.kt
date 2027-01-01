@@ -18,10 +18,10 @@ private const val MAX_FILE_BYTES = 2_000_000L
 internal fun formatLine(ts: Long, module: String, event: String, traceId: String, fields: Map<String, Any?>): String =
     buildJsonObject {
         put("ts", ts)
-        put("module", module)
-        put("event", event)
-        put("trace", traceId)
-        for ((key, value) in fields) put(key, SafeLogger.sanitize(key, value))
+        put("module", SafeLogger.sanitizeString(module))
+        put("event", SafeLogger.sanitizeString(event))
+        put("trace", SafeLogger.sanitizeTraceId(traceId))
+        SafeLogger.sanitizeFields(fields).forEach { (key, value) -> put(key, value) }
     }.toString()
 
 /** JSON lines, one trace ID per request or event chain. Never pass frames, screen text or transcripts. */

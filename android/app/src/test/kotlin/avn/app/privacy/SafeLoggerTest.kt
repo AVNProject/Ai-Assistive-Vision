@@ -3,6 +3,9 @@ package avn.app.privacy
 import android.content.Context
 import avn.app.core.logging.JsonLinesLogger
 import avn.app.core.logging.formatLine
+import avn.app.vision.Detection
+import avn.app.vision.Track
+import avn.app.vision.TrackEventBuilder
 import avn.contracts.Level
 import java.io.File
 import kotlinx.serialization.json.JsonPrimitive
@@ -87,6 +90,90 @@ class SafeLoggerTest {
         }
     }
 
+    /** Numbers that identify someone: phones, national id, card, PIN, and where they are. */
+    private val seededNumbers = listOf<Number>(
+        1001234567L,
+        201001234567L,
+        29801011234567L,
+        4111111111111111L,
+        4821,
+        30.0444,
+        31.2357f
+    )
+
+    @Test
+    fun personalNumbersUnderGenericKeysAreRedacted() {
+        for (number in seededNumbers) {
+            for (key in listOf("value", "number", "note", "result", "lat", "payload")) {
+                assertFalse("$key=$number", SafeLogger.isSafe(key, number))
+                assertFalse("$key='$number'", SafeLogger.isSafe(key, number.toString()))
+                assertFalse("$key=[$number]", SafeLogger.isSafe(key, listOf(number)))
+                assertFalse("$key={$number}", SafeLogger.isSafe("modules", mapOf(key to number)))
+            }
+        }
+        // Even a declared field holds only what its kind needs.
+        for (phone in seededNumbers.take(4)) {
+            for (key in listOf("count", "ms", "age_ms", "frame_ts")) {
+                assertFalse("$key=$phone", SafeLogger.isSafe(key, phone))
+            }
+        }
+    }
+
+    @Test
+    fun countsAndTimingsAreKept() {
+        val kept = mapOf<String, Number>(
+            "detections" to 3, "tracks" to 2, "events" to 0, "steps" to 12, "chars" to 4200, "input" to 640,
+            "types" to 200, "error" to -3, "confidence" to 0.87f, "accuracy_m" to 4.5,
+            "ms" to 12.5, "age_ms" to 86_400_000L, "inference_ms" to 38, "frame_ts" to 1_798_761_600_000L
+        )
+        val line = formatLine(1L, "pipeline", "frame_processed", "abc", kept)
+        for ((key, value) in kept) assertTrue("$key in $line", line.contains("\"$key\":$value"))
+        assertTrue("the same as text", SafeLogger.isSafe("steps", "12"))
+    }
+
+    @Test
+    fun aNumberJsonCannotHoldIsRedacted() {
+        for (bad in listOf(Double.NaN, Double.POSITIVE_INFINITY, Float.NaN)) {
+            assertEquals(JsonPrimitive(SafeLogger.REDACTED), SafeLogger.sanitize("ms", bad))
+        }
+    }
+
+    @Test
+    fun aFieldNameThatIsContentIsRedactedWithItsValue() {
+        for (name in seeded + listOf("Ahmed", "call_01001234567", "")) {
+            val line = formatLine(1L, "m", "e", "abc", mapOf(name to "ok", "count" to 3))
+            assertEquals(
+                """{"ts":1,"module":"m","event":"e","trace":"abc","[redacted]":"[redacted]","count":3}""",
+                line
+            )
+        }
+    }
+
+    @Test
+    fun moduleEventAndTraceAreCheckedToo() {
+        val line = formatLine(1L, "01001234567", "call mom when you get home", "someone@example.com", emptyMap())
+        assertEquals("""{"ts":1,"module":"[redacted]","event":"[redacted]","trace":"[redacted]"}""", line)
+        // A random trace id can be all digits; it must still link the lines of one request.
+        assertTrue(formatLine(1L, "m", "e", "12345678", emptyMap()).contains("\"trace\":\"12345678\""))
+    }
+
+    @Test
+    fun theIdsTheAppBuildsAreKeptSoADecisionCanBeTracedToItsEvent() {
+        val box = Detection("person", 0.9f, 100f, 100f, 200f, 400f, timestampMs = 1_798_761_600_000L)
+        val event = TrackEventBuilder().build(Track(7, "person", listOf(box), box, 1, 0), 640f, 640f)!!
+        for (key in listOf("id", "utterance")) {
+            assertEquals(JsonPrimitive("evt_7_1798761600000"), SafeLogger.sanitize(key, event.id))
+            assertTrue(SafeLogger.isSafe(key, "cand_1798761600000"))
+        }
+        assertTrue(SafeLogger.isSafe("request_id", "req_7be3556f469348e1"))
+
+        // The shape is exact, and it counts only in an id field.
+        for (fake in listOf("evt_01001234567", "evt_7_01001234567", "cand_01001234567", "01001234567")) {
+            assertFalse(fake, SafeLogger.isSafe("id", fake))
+        }
+        assertFalse(SafeLogger.isSafe("value", event.id))
+    }
+
     @Test
     fun test_log_redaction_seeded() {
         val context: Context = RuntimeEnvironment.getApplication()
@@ -104,9 +191,14 @@ class SafeLoggerTest {
                     "note" to secret,
                     "label" to secret,
                     "items" to listOf("ok", secret),
-                    "by_key" to mapOf(secret to 1)
+                    "by_key" to mapOf(secret to 1),
+                    secret to "ok"
                 )
             )
+        }
+        for (number in seededNumbers) {
+            val fields = mapOf("note" to number, "items" to listOf(number))
+            log.log("privacy_test", "seeded_number", fields = fields)
         }
         log.log("privacy_test", "done", fields = mapOf("count" to seeded.size))
 
@@ -126,7 +218,14 @@ class SafeLoggerTest {
         )) {
             assertFalse("leaked fragment: $fragment", written.contains(fragment))
         }
-        assertEquals(seeded.size + 1, written.lines().count { it.contains("\"module\":\"privacy_test\"") })
+        val lines = written.lines().filter { it.contains("\"module\":\"privacy_test\"") }
+        assertEquals(seeded.size + seededNumbers.size + 1, lines.size)
+        // Compared field by field: a short number can also occur by chance inside the timestamp.
+        val numbers = lines.filter { it.contains("seeded_number") }
+        assertEquals(seededNumbers.size, numbers.size)
+        for (line in numbers) {
+            assertTrue(line, line.endsWith("\"note\":\"[redacted]\",\"items\":[\"[redacted]\"]}"))
+        }
     }
 
     @Test
